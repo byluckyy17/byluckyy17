@@ -1,78 +1,78 @@
 <div align="center">
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/header-dark.svg?v=202612170654">
-  <source media="(prefers-color-scheme: light)" srcset="assets/header-light.svg?v=202612170654">
-  <img src="assets/header-light.svg?v=202612170654" alt="LUCKY — Web & mobile developer, Indonesia">
+  <source media="(prefers-color-scheme: dark)" srcset="assets/header-dark.svg?v=202612170741">
+  <source media="(prefers-color-scheme: light)" srcset="assets/header-light.svg?v=202612170741">
+  <img src="assets/header-light.svg?v=202612170741" alt="LUCKY — Web & mobile developer, Indonesia">
 </picture>
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/status-dark.svg?v=202612170654">
-  <source media="(prefers-color-scheme: light)" srcset="assets/status-light.svg?v=202612170654">
-  <img src="assets/status-light.svg?v=202612170654" alt="Currently building">
+  <source media="(prefers-color-scheme: dark)" srcset="assets/status-dark.svg?v=202612170741">
+  <source media="(prefers-color-scheme: light)" srcset="assets/status-light.svg?v=202612170741">
+  <img src="assets/status-light.svg?v=202612170741" alt="Currently building">
 </picture>
 
 </div>
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/about-dark.svg?v=202612170654">
-  <source media="(prefers-color-scheme: light)" srcset="assets/about-light.svg?v=202612170654">
-  <img src="assets/about-light.svg?v=202612170654" alt="About — git log">
+  <source media="(prefers-color-scheme: dark)" srcset="assets/about-dark.svg?v=202612170741">
+  <source media="(prefers-color-scheme: light)" srcset="assets/about-light.svg?v=202612170741">
+  <img src="assets/about-light.svg?v=202612170741" alt="About — git log">
 </picture>
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/stack-dark.svg?v=202612170654">
-  <source media="(prefers-color-scheme: light)" srcset="assets/stack-light.svg?v=202612170654">
-  <img src="assets/stack-light.svg?v=202612170654" alt="Stack — tech icons">
+  <source media="(prefers-color-scheme: dark)" srcset="assets/stack-dark.svg?v=202612170741">
+  <source media="(prefers-color-scheme: light)" srcset="assets/stack-light.svg?v=202612170741">
+  <img src="assets/stack-light.svg?v=202612170741" alt="Stack — tech icons">
 </picture>
 
 <table>
   <tr>
     <td>
       <picture>
-        <source media="(prefers-color-scheme: dark)" srcset="assets/stats-dark.svg?v=202612170654">
-        <source media="(prefers-color-scheme: light)" srcset="assets/stats-light.svg?v=202612170654">
-        <img src="assets/stats-light.svg?v=202612170654" alt="GitHub stats">
+        <source media="(prefers-color-scheme: dark)" srcset="assets/stats-dark.svg?v=202612170741">
+        <source media="(prefers-color-scheme: light)" srcset="assets/stats-light.svg?v=202612170741">
+        <img src="assets/stats-light.svg?v=202612170741" alt="GitHub stats">
       </picture>
     </td>
     <td>
       <picture>
-        <source media="(prefers-color-scheme: dark)" srcset="assets/languages-dark.svg?v=202612170654">
-        <source media="(prefers-color-scheme: light)" srcset="assets/languages-light.svg?v=202612170654">
-        <img src="assets/languages-light.svg?v=202612170654" alt="Top languages">
+        <source media="(prefers-color-scheme: dark)" srcset="assets/languages-dark.svg?v=202612170741">
+        <source media="(prefers-color-scheme: light)" srcset="assets/languages-light.svg?v=202612170741">
+        <img src="assets/languages-light.svg?v=202612170741" alt="Top languages">
       </picture>
     </td>
   </tr>
 </table>
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/streak-dark.svg?v=202612170654">
-  <source media="(prefers-color-scheme: light)" srcset="assets/streak-light.svg?v=202612170654">
-  <img src="assets/streak-light.svg?v=202612170654" alt="Contribution streak">
+  <source media="(prefers-color-scheme: dark)" srcset="assets/streak-dark.svg?v=202612170741">
+  <source media="(prefers-color-scheme: light)" srcset="assets/streak-light.svg?v=202612170741">
+  <img src="assets/streak-light.svg?v=202612170741" alt="Contribution streak">
 </picture>
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/snake-dark.svg?v=202612170654">
-  <source media="(prefers-color-scheme: light)" srcset="assets/snake-light.svg?v=202612170654">
-  <img src="assets/snake-light.svg?v=202612170654" alt="Contribution snake animation">
+  <source media="(prefers-color-scheme: dark)" srcset="assets/snake-dark.svg?v=202612170741">
+  <source media="(prefers-color-scheme: light)" srcset="assets/snake-light.svg?v=202612170741">
+  <img src="assets/snake-light.svg?v=202612170741" alt="Contribution snake animation">
 </picture>
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/projects-dark.svg?v=202612170654">
-  <source media="(prefers-color-scheme: light)" srcset="assets/projects-light.svg?v=202612170654">
-  <img src="assets/projects-light.svg?v=202612170654" alt="Featured projects">
+  <source media="(prefers-color-scheme: dark)" srcset="assets/projects-dark.svg?v=202612170741">
+  <source media="(prefers-color-scheme: light)" srcset="assets/projects-light.svg?v=202612170741">
+  <img src="assets/projects-light.svg?v=202612170741" alt="Featured projects">
 </picture>
 
 <div align="center">
 
 <!-- SOCIAL:START -->
-<table align="center"><tr><td align="center"><a href="https://github.com/byluckyy17"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/social-github-dark.svg?v=202612170654"><source media="(prefers-color-scheme: light)" srcset="assets/social-github-light.svg?v=202612170654"><img src="assets/social-github-light.svg?v=202612170654" alt="GitHub" width="172"></picture></a></td><td align="center"><a href="https://luckyu.dev"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/social-portfolio-dark.svg?v=202612170654"><source media="(prefers-color-scheme: light)" srcset="assets/social-portfolio-light.svg?v=202612170654"><img src="assets/social-portfolio-light.svg?v=202612170654" alt="Portfolio" width="172"></picture></a></td></tr></table>
+<table align="center"><tr><td align="center"><a href="https://github.com/byluckyy17"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/social-github-dark.svg?v=202612170741"><source media="(prefers-color-scheme: light)" srcset="assets/social-github-light.svg?v=202612170741"><img src="assets/social-github-light.svg?v=202612170741" alt="GitHub" width="172"></picture></a></td><td align="center"><a href="https://luckyu.dev"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/social-portfolio-dark.svg?v=202612170741"><source media="(prefers-color-scheme: light)" srcset="assets/social-portfolio-light.svg?v=202612170741"><img src="assets/social-portfolio-light.svg?v=202612170741" alt="Portfolio" width="172"></picture></a></td></tr></table>
 <!-- SOCIAL:END -->
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/footer-dark.svg?v=202612170654">
-  <source media="(prefers-color-scheme: light)" srcset="assets/footer-light.svg?v=202612170654">
-  <img src="assets/footer-light.svg?v=202612170654" alt="git push origin main">
+  <source media="(prefers-color-scheme: dark)" srcset="assets/footer-dark.svg?v=202612170741">
+  <source media="(prefers-color-scheme: light)" srcset="assets/footer-light.svg?v=202612170741">
+  <img src="assets/footer-light.svg?v=202612170741" alt="git push origin main">
 </picture>
 
 </div>
