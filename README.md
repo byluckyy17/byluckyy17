@@ -1,16 +1,68 @@
-## Hi there 👋
+<div align="center">
 
-<!--
-**byluckyy17/byluckyy17** is a ✨ _special_ ✨ repository because its `README.md` (this file) appears on your GitHub profile.
+<img src="assets/profile-pixel.png" width="160" alt="Lucky pixel portrait" />
 
-Here are some ideas to get you started:
+```text
+ ██▓     █    ██  ▄████▄  ██ ▄█▀▓██   ██▓
+▓██▒     ██  ▓██▒▒██▀ ▀█  ██▄█▒  ▒██  ██▒
+▒██░    ▓██  ▒██░▒▓█    ▄▓███▄░   ▒██ ██░
+▒██░    ▓▓█  ░██░▒▓▓▄ ▄██▒▓██ █▄   ░ ▐██▓░
+░██████▒▒▒█████▓ ▒ ▓███▀ ░▒██▒ █▄  ░ ██▒▓░
+```
 
-- 🔭 I’m currently working on ...
-- 🌱 I’m currently learning ...
-- 👯 I’m looking to collaborate on ...
-- 🤔 I’m looking for help with ...
-- 💬 Ask me about ...
-- 📫 How to reach me: ...
-- 😄 Pronouns: ...
-- ⚡ Fun fact: ...
--->
+**Lucky** · _Web & mobile developer_
+
+</div>
+
+---
+
+### about
+
+```bash
+$ git log --oneline --graph
+* init: developer, Indonesia
+```
+
+---
+
+### stack
+
+```bash
+$ ls ~/stack
+```
+
+**Web:** Next.js · Nuxt.js · React · Tailwind CSS · CSS native
+
+**Mobile:** Flutter · React Native
+
+**Backend:** Node.js · NestJS · Laravel · FastAPI
+
+**Language:** JavaScript · TypeScript
+
+**Database:** MySQL · PostgreSQL · Redis
+
+**Tools:** Git · GitHub · Vercel · Figma · Postman
+
+---
+
+### stats
+
+<!-- STATS:START -->
+<!-- STATS:END -->
+
+<img src="assets/contributions.svg" alt="Contribution graph" />
+
+---
+
+### projects
+
+```bash
+$ gh repo list byluckyy17 --limit 8
+```
+
+<!-- PROJECTS:START -->
+<!-- PROJECTS:END -->
+
+---
+
+<sub>Diperbarui otomatis setiap hari lewat GitHub Actions.</sub>
