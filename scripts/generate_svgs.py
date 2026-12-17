@@ -169,16 +169,17 @@ def fetch():
             pass
 
     commits = []
-    for r in [x for x in own if x["name"] != USER][:3]:
+    for name in FEATURED_REPOS:
         try:
-            for c in rest(f"/repos/{USER}/{r['name']}/commits?per_page=3"):
+            for c in rest(f"/repos/{USER}/{name}/commits?per_page=3"):
                 if c["commit"]["message"].startswith("chore: daily profile update"):
                     continue
                 commits.append({
-                    "repo": r["name"], "sha": c["sha"][:7],
+                    "repo": name, "sha": c["sha"][:7],
                     "msg": c["commit"]["message"].split("\n")[0],
                     "date": c["commit"]["author"]["date"][:10],
                 })
+                break
         except Exception:
             pass
     commits = sorted(commits, key=lambda c: c["date"], reverse=True)[:4]
@@ -238,6 +239,11 @@ def doc(w, h, T, title, body):
         f'<rect x="0.5" y="0.5" width="{w-1}" height="{h-1}" rx="12" fill="{T["bg"]}" '
         f'stroke="{T["border"]}"/>{"".join(body)}</svg>'
     )
+
+
+def trunc_dots(s, n):
+    s = s or ""
+    return s if len(s) <= n else s[: n - 3] + "..."
 
 
 def truncate(s, n):
@@ -301,11 +307,11 @@ def build_about(T, D):
         d = 0.2 + 0.15 * i
         body.append(f'<circle cx="{gx}" cy="{y}" r="6" fill="{T["accent"]}" {pop(d)}/>')
         head = cm["sha"] + (" (HEAD -> main)" if i == 0 else "")
-        right = f'{truncate(cm["repo"], 14)}  {cm["date"]}' if cm["repo"] else ""
+        right = f'{trunc_dots(cm["repo"], 14)}  {cm["date"]}' if cm["repo"] else ""
         msg_x = 66 + len(head) * CHAR_W + 12
         right_x = W - 30 - len(right) * RIGHT_CW
         room = (right_x - 36 - msg_x) if right else (W - 30 - msg_x)
-        msg = truncate(cm["msg"], max(20, min(48, int(room // CHAR_W))))
+        msg = trunc_dots(cm["msg"], max(20, min(48, int(room // CHAR_W))))
         tag = (
             f'<tspan fill="{T["accent"]}" font-weight="bold" dx="8">(HEAD -&gt; main)</tspan>'
             if i == 0 else ""
@@ -363,6 +369,9 @@ def build_stack(T, D, icons):
     return doc(W, H, T, "Stack", body)
 
 
+MAX_BLOCKS = 12  # bar maksimal 12 kotak (12 * 15px = 180px), jauh dari kolom angka
+
+
 def build_stats(T, D):
     W, H = 420, 230
     body = [text(24, 36, "stats $ gh api users/byluckyy17", 14, T["muted"])]
@@ -374,7 +383,7 @@ def build_stats(T, D):
     for i, (label, value) in enumerate(rows):
         y = 70 + i * 30
         body.append(text(24, y + 12, label, 14, T["text"]))
-        n = 0 if value == 0 else max(1, round(value / peak * 18))
+        n = 0 if value == 0 else max(1, round(value / peak * MAX_BLOCKS))
         for k in range(n):
             body.append(
                 f'<rect x="{120 + k * 15}" y="{y}" width="12" height="12" rx="2" fill="{T["accent"]}" '
