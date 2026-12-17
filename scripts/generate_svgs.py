@@ -153,9 +153,11 @@ def fetch():
             pass
 
     commits = []
-    for r in own[:3]:
+    for r in [x for x in own if x["name"] != USER][:3]:
         try:
-            for c in rest(f"/repos/{USER}/{r['name']}/commits?per_page=2")[:2]:
+            for c in rest(f"/repos/{USER}/{r['name']}/commits?per_page=3"):
+                if c["commit"]["message"].startswith("chore: daily profile update"):
+                    continue
                 commits.append({
                     "repo": r["name"], "sha": c["sha"][:7],
                     "msg": c["commit"]["message"].split("\n")[0],
