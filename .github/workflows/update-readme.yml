@@ -36,5 +36,11 @@ jobs:
             echo "No changes"
           else
             git commit -m "chore: daily profile update"
-            git push
+            for attempt in 1 2 3; do
+              if git pull --rebase -X theirs origin main && git push; then
+                break
+              fi
+              echo "Push failed, retry $attempt"
+              sleep 5
+            done
           fi
