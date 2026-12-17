@@ -20,7 +20,7 @@ LOCATION = "Indonesia"
 # Isi nilai yang kosong untuk menampilkan ikon sosial tersebut.
 # ---- Konfigurasi sosial: isi username/link di bawah.
 # Kosongkan ("") untuk menyembunyikan ikon tersebut sepenuhnya.
-PORTFOLIO_URL = "https://luckyu.dev"  # isi/kosongkan (""), tampil otomatis jika terisi
+PORTFOLIO_URL = "https://luckyu.my.id/"  # isi/kosongkan (""), tampil otomatis jika terisi
 SOCIAL_LINKS = {
     "github": "https://github.com/byluckyy17",
     "instagram": "",   # contoh: "https://www.instagram.com/username"

@@ -66,7 +66,7 @@
 <div align="center">
 
 <!-- SOCIAL:START -->
-<table align="center"><tr><td align="center"><a href="https://github.com/byluckyy17"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/social-github-dark.svg?v=202612170741"><source media="(prefers-color-scheme: light)" srcset="assets/social-github-light.svg?v=202612170741"><img src="assets/social-github-light.svg?v=202612170741" alt="GitHub" width="172"></picture></a></td><td align="center"><a href="https://luckyu.dev"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/social-portfolio-dark.svg?v=202612170741"><source media="(prefers-color-scheme: light)" srcset="assets/social-portfolio-light.svg?v=202612170741"><img src="assets/social-portfolio-light.svg?v=202612170741" alt="Portfolio" width="172"></picture></a></td></tr></table>
+<table align="center"><tr><td align="center"><a href="https://github.com/byluckyy17"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/social-github-dark.svg?v=202612170741"><source media="(prefers-color-scheme: light)" srcset="assets/social-github-light.svg?v=202612170741"><img src="assets/social-github-light.svg?v=202612170741" alt="GitHub" width="172"></picture></a></td><td align="center"><a href="https://luckyu.my.id/"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/social-portfolio-dark.svg?v=202612170741"><source media="(prefers-color-scheme: light)" srcset="assets/social-portfolio-light.svg?v=202612170741"><img src="assets/social-portfolio-light.svg?v=202612170741" alt="Portfolio" width="172"></picture></a></td></tr></table>
 <!-- SOCIAL:END -->
 
 <picture>
