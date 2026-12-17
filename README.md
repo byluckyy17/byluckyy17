@@ -47,7 +47,7 @@
 <div align="center">
 
 <!-- SOCIAL:START -->
-<table align="center"><tr><td align="center"><a href="https://github.com/byluckyy17"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/social-github-dark.svg"><img src="assets/social-github-light.svg" alt="GitHub" width="200"></picture></a></td><td align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/social-instagram-dark.svg"><img src="assets/social-instagram-light.svg" alt="Instagram" width="200"></picture></td><td align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/social-linkedin-dark.svg"><img src="assets/social-linkedin-light.svg" alt="LinkedIn" width="200"></picture></td><td align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/social-email-dark.svg"><img src="assets/social-email-light.svg" alt="Email" width="200"></picture></td></tr></table>
+<table align="center"><tr><td align="center"><a href="https://github.com/byluckyy17"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/social-github-dark.svg"><img src="assets/social-github-light.svg" alt="GitHub" width="200"></picture></a></td></tr></table>
 <!-- SOCIAL:END -->
 
 <picture>

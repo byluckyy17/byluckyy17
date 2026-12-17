@@ -17,12 +17,19 @@ NAME = "LUCKY"
 TAGLINE = "Web & mobile developer"
 LOCATION = "Indonesia"
 # Isi nilai yang kosong untuk menampilkan ikon sosial tersebut.
-SOCIAL = [
-    # (key, label, icon key, URL). Kosongkan URL jika belum ada; ikon tetap tampil redup.
-    ("github", "GitHub", "github", "https://github.com/byluckyy17"),
-    ("instagram", "Instagram", "instagram", ""),
-    ("linkedin", "LinkedIn", "linkedin", ""),
-    ("email", "Email", "gmail", ""),  # contoh: "mailto:nama@email.com"
+# ---- Konfigurasi sosial: isi username/link di bawah.
+# Kosongkan ("") untuk menyembunyikan ikon tersebut sepenuhnya.
+SOCIAL_LINKS = {
+    "github": "https://github.com/byluckyy17",
+    "instagram": "",   # contoh: "https://www.instagram.com/username"
+    "linkedin": "",    # contoh: "https://www.linkedin.com/in/username"
+    "email": "",       # contoh: "mailto:nama@email.com"
+}
+SOCIAL_META = [  # (key, label, icon key). Tidak perlu diubah.
+    ("github", "GitHub", "github"),
+    ("instagram", "Instagram", "instagram"),
+    ("linkedin", "LinkedIn", "linkedin"),
+    ("email", "Email", "gmail"),
 ]
 
 CHAR_W = 9.0      # lebar karakter monospace 15px (perkiraan 0.6em)
@@ -48,6 +55,15 @@ THEMES = {
         ramp=["#93c5fd", "#3b82f6", "#2563eb", "#1d4ed8", "#1e3a8a"],
         portrait=["#0b1f3a", "#1e3a8a", "#2563eb", "#60a5fa", "#dbeafe"],
     ),
+}
+
+for _k, _v in THEMES.items():
+    _v["name"] = _k
+
+# Warna khusus per ikon (dark, light). Ikon lain memakai warna palet biru.
+ICON_COLORS = {
+    "Vercel": {"dark": "#FFFFFF", "light": "#000000"},
+    "Nuxt.js": {"dark": "#00DC82", "light": "#00DC82"},
 }
 
 # 5x7 pixel font for the header name.
@@ -140,8 +156,7 @@ def fetch():
     projects = []
     for r in cands[:4]:
         if not r.get("description"):
-            lang = (r.get("primaryLanguage") or {}).get("name")
-            r = dict(r, description=f"Proyek {lang}" if lang else "Proyek di GitHub")
+            r = dict(r, description="Repository on GitHub")
         projects.append(r)
 
     langs = {}
@@ -319,6 +334,8 @@ def build_stack(T, D, icons):
     W, H = 860, 250
     body = [text(30, 40, "stack $ ls ~/stack", 15, T["muted"])]
     by_label = {i["label"]: i for i in icons["icons"]}
+    labels = [label for label, _ in STACK]
+    assert len(labels) == len(set(labels)), "label stack ganda"
     rows = [STACK[:11], STACK[11:]]
     col_w = (W - 60) / 11
     size = 34
@@ -330,9 +347,10 @@ def build_stack(T, D, icons):
             icon = by_label.get(label, {})
             if icon.get("d"):
                 s = size / 24
+                fill = ICON_COLORS.get(label, {}).get(T["name"], T["accent"])
                 body.append(
                     f'<g transform="translate({cx - size / 2:.1f},{y}) scale({s:.4f})"><g {pop(d)}>'
-                    f'<path d="{icon["d"]}" fill="{T["accent"]}"/></g></g>'
+                    f'<path d="{icon["d"]}" fill="{fill}"/></g></g>'
                 )
             else:
                 body.append(
@@ -396,6 +414,10 @@ def build_languages(T, D):
     return doc(W, H, T, "Languages", body)
 
 
+def day_word(n):
+    return "day" if n == 1 else "days"
+
+
 def build_streak(T, D):
     W, H = 860, 190
     cur, best = streaks(D["weeks"])
@@ -417,8 +439,8 @@ def build_streak(T, D):
     x0 = 730
     body.append(text(x0, 72, "Total", 13, T["muted"]))
     body.append(text(x0, 96, f"{D['total']:,}", 26, T["accent"], weight="bold"))
-    body.append(text(x0, 124, f"Current  {cur} hari", 14, T["text"]))
-    body.append(text(x0, 146, f"Longest  {best} hari", 14, T["text"]))
+    body.append(text(x0, 124, f"Current  {cur} {day_word(cur)}", 14, T["text"]))
+    body.append(text(x0, 146, f"Longest  {best} {day_word(best)}", 14, T["text"]))
     return doc(W, H, T, "Streak", body)
 
 
@@ -449,38 +471,37 @@ def build_projects(T, D):
     return doc(W, H, T, "Projects", body)
 
 
-def build_social_item(T, label, icon_key, active, icons):
+def active_social():
+    return [(k, label, icon, SOCIAL_LINKS[k]) for k, label, icon in SOCIAL_META if SOCIAL_LINKS.get(k)]
+
+
+def build_social_item(T, label, icon_key, icons):
     W, H = 200, 60
-    dim = "" if active else ' opacity="0.45"'
     body = []
     if icon_key == "linkedin":
         lk = icons["linkedin"]
-        body.append(
-            f'<svg x="0" y="14" width="30" height="30" viewBox="{lk["viewBox"]}"{dim}>{lk["inner"]}</svg>'
-        )
+        body.append(f'<svg x="0" y="14" width="30" height="30" viewBox="{lk["viewBox"]}">{lk["inner"]}</svg>')
     else:
         path = icons["social"].get(icon_key, "")
         body.append(
-            f'<g transform="translate(0,14) scale({30 / 24:.4f})"{dim}>'
+            f'<g transform="translate(0,14) scale({30 / 24:.4f})">'
             f'<path d="{path}" fill="{T["accent"]}"/></g>'
         )
-    shown = label if active else f"{label} · belum diisi"
-    body.append(text(42, 36, shown, 15, T["text"] if active else T["muted"]))
+    body.append(text(42, 36, label, 15, T["text"]))
     return doc(W, H, T, label, body)
 
 
 def social_html(items):
+    if not items:
+        return ""
     cells = []
     for key, label, _icon, url in items:
         picture = (
             f'<picture><source media="(prefers-color-scheme: dark)" srcset="assets/social-{key}-dark.svg">'
             f'<img src="assets/social-{key}-light.svg" alt="{label}" width="200"></picture>'
         )
-        if url:
-            picture = f'<a href="{url}">{picture}</a>'
-        cells.append(f'<td align="center">{picture}</td>')
+        cells.append(f'<td align="center"><a href="{url}">{picture}</a></td>')
     return '<table align="center"><tr>' + "".join(cells) + "</tr></table>"
-
 
 
 def build_footer(T, D):
@@ -512,16 +533,23 @@ def build_all(D):
         "projects": lambda T: build_projects(T, D),
         "footer": lambda T: build_footer(T, D),
     }
+    active = active_social()
+    active_keys = {k for k, *_ in active}
     written = []
     for theme, T in THEMES.items():
         for name, make in sections.items():
             path = ASSETS / f"{name}-{theme}.svg"
             path.write_text(make(T), encoding="utf-8")
             written.append(path.name)
-        for key, label, icon_key, url in SOCIAL:
+        for key, label, icon_key, _url in active:
             path = ASSETS / f"social-{key}-{theme}.svg"
-            path.write_text(build_social_item(T, label, icon_key, bool(url), icons), encoding="utf-8")
+            path.write_text(build_social_item(T, label, icon_key, icons), encoding="utf-8")
             written.append(path.name)
+        for key, *_ in SOCIAL_META:
+            if key not in active_keys:
+                stale = ASSETS / f"social-{key}-{theme}.svg"
+                if stale.exists():
+                    stale.unlink()
     return written
 
 
@@ -533,7 +561,7 @@ def replace_block(text_, name, content):
 def update_readme():
     readme = ROOT / "README.md"
     content = readme.read_text(encoding="utf-8")
-    readme.write_text(replace_block(content, "SOCIAL", social_html(SOCIAL)), encoding="utf-8")
+    readme.write_text(replace_block(content, "SOCIAL", social_html(active_social())), encoding="utf-8")
 
 
 def main():
