@@ -1,4 +1,4 @@
-name: Update profile
+name: Update profile SVGs
 
 on:
   schedule:
@@ -22,16 +22,16 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Refresh README and graph
+      - name: Generate SVG sections (dark + light)
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: python scripts/update_readme.py
+        run: python scripts/generate_svgs.py
 
       - name: Commit changes
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add README.md assets/
+          git add assets/
           if git diff --cached --quiet; then
             echo "No changes"
           else

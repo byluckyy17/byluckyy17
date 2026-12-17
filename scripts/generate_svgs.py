@@ -1,0 +1,493 @@
+#!/usr/bin/env python3
+"""Generate every profile section as an animated SVG (dark + light), from live GitHub data.
+
+Standard library only. Runs daily in GitHub Actions with GITHUB_TOKEN.
+Static inputs live in assets/data/: icons.json (simple-icons paths) and portrait.json (pixel grid).
+"""
+import datetime as dt
+import html
+import json
+import os
+import pathlib
+import urllib.request
+
+USER = "byluckyy17"
+NAME = "LUCKY"
+TAGLINE = "Web & mobile developer"
+LOCATION = "Indonesia"
+# Isi nilai yang kosong untuk menampilkan ikon sosial tersebut.
+SOCIAL = {
+    "github": "https://github.com/byluckyy17",
+    "instagram": "",
+    "gmail": "",
+}
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+ASSETS = ROOT / "assets"
+DATA = ASSETS / "data"
+TOKEN = os.environ.get("GITHUB_TOKEN", "")
+
+MONO = "ui-monospace,SFMono-Regular,Menlo,Consolas,monospace"
+
+THEMES = {
+    "dark": dict(
+        bg="#0d1117", border="#30363d", text="#e6edf3", muted="#8b949e",
+        empty="#161b22", accent="#60a5fa",
+        ramp=["#1e3a8a", "#2563eb", "#3b82f6", "#60a5fa", "#bfdbfe"],
+        portrait=["#060c1e", "#14284f", "#2563eb", "#60a5fa", "#dbeafe"],
+    ),
+    "light": dict(
+        bg="#ffffff", border="#d0d7de", text="#0b1f3a", muted="#57606a",
+        empty="#e6eefb", accent="#1d4ed8",
+        ramp=["#93c5fd", "#3b82f6", "#2563eb", "#1d4ed8", "#1e3a8a"],
+        portrait=["#0b1f3a", "#1e3a8a", "#2563eb", "#60a5fa", "#dbeafe"],
+    ),
+}
+
+# 5x7 pixel font for the header name.
+FONT = {
+    "L": ["10000", "10000", "10000", "10000", "10000", "10000", "11111"],
+    "U": ["10001", "10001", "10001", "10001", "10001", "10001", "01110"],
+    "C": ["01111", "10000", "10000", "10000", "10000", "10000", "01111"],
+    "K": ["10001", "10010", "10100", "11000", "10100", "10010", "10001"],
+    "Y": ["10001", "10001", "01010", "00100", "00100", "00100", "00100"],
+}
+
+CSS = (
+    "@keyframes pop{from{opacity:0;transform:translateY(3px)}to{opacity:1;transform:none}}"
+    "@keyframes blink{to{visibility:hidden}}"
+    ".pop{animation:pop .5s ease-out both}"
+    ".cur{animation:blink 1s steps(2,start) infinite}"
+    "@media (prefers-reduced-motion:reduce){.pop,.cur{animation:none}}"
+)
+
+PROFILE_QUERY = """
+query($login: String!) {
+  user(login: $login) {
+    pinnedItems(first: 6, types: REPOSITORY) {
+      nodes { ... on Repository { name description url stargazerCount primaryLanguage { name color } } }
+    }
+    contributionsCollection {
+      totalCommitContributions
+      totalPullRequestContributions
+      totalIssueContributions
+      contributionCalendar {
+        totalContributions
+        weeks { contributionDays { date contributionCount } }
+      }
+    }
+  }
+}
+"""
+
+
+# ---------------------------------------------------------------- data fetch
+
+def _request(url, payload=None):
+    headers = {"Accept": "application/vnd.github+json", "User-Agent": "profile-svg"}
+    if TOKEN:
+        headers["Authorization"] = f"Bearer {TOKEN}"
+    body = None
+    if payload is not None:
+        headers["Content-Type"] = "application/json"
+        body = json.dumps(payload).encode()
+    with urllib.request.urlopen(urllib.request.Request(url, data=body, headers=headers), timeout=30) as r:
+        return json.load(r)
+
+
+def rest(path):
+    return _request(f"https://api.github.com{path}")
+
+
+def graphql(query, variables):
+    out = _request("https://api.github.com/graphql", {"query": query, "variables": variables})
+    if "errors" in out:
+        raise RuntimeError(out["errors"])
+    return out["data"]
+
+
+def fetch():
+    user = graphql(PROFILE_QUERY, {"login": USER})["user"]
+    cc = user["contributionsCollection"]
+    cal = cc["contributionCalendar"]
+    weeks = [w["contributionDays"] for w in cal["weeks"]][-53:]
+
+    profile = rest(f"/users/{USER}")
+    repos = rest(f"/users/{USER}/repos?per_page=100&type=owner&sort=pushed")
+    own = [r for r in repos if not r["fork"]]
+
+    pinned = [n for n in user["pinnedItems"]["nodes"] if n and n.get("name")][:4]
+    if not pinned:
+        pinned = [
+            {
+                "name": r["name"], "description": r["description"], "url": r["html_url"],
+                "stargazerCount": r["stargazers_count"],
+                "primaryLanguage": {"name": r["language"], "color": None} if r["language"] else None,
+            }
+            for r in own[:4]
+        ]
+
+    langs = {}
+    for r in own:
+        try:
+            for name, size in rest(f"/repos/{USER}/{r['name']}/languages").items():
+                langs[name] = langs.get(name, 0) + size
+        except Exception:
+            pass
+
+    commits = []
+    for r in own[:3]:
+        try:
+            for c in rest(f"/repos/{USER}/{r['name']}/commits?per_page=2")[:2]:
+                commits.append({
+                    "repo": r["name"], "sha": c["sha"][:7],
+                    "msg": c["commit"]["message"].split("\n")[0],
+                    "date": c["commit"]["author"]["date"][:10],
+                })
+        except Exception:
+            pass
+    commits = sorted(commits, key=lambda c: c["date"], reverse=True)[:4]
+
+    return {
+        "total": cal["totalContributions"],
+        "commits": cc["totalCommitContributions"],
+        "prs": cc["totalPullRequestContributions"],
+        "issues": cc["totalIssueContributions"],
+        "stars": sum(r["stargazers_count"] for r in own),
+        "repos": profile["public_repos"],
+        "weeks": weeks,
+        "pinned": pinned,
+        "langs": langs,
+        "commits_recent": commits,
+    }
+
+
+def streaks(weeks):
+    today = dt.date.today().isoformat()
+    days = [d for w in weeks for d in w if d["date"] <= today]
+    rev = list(reversed(days))
+    i = 1 if rev and rev[0]["contributionCount"] == 0 else 0
+    current = 0
+    while i < len(rev) and rev[i]["contributionCount"] > 0:
+        current += 1
+        i += 1
+    best = run = 0
+    for d in days:
+        run = run + 1 if d["contributionCount"] > 0 else 0
+        best = max(best, run)
+    return current, best
+
+
+# ---------------------------------------------------------------- svg helpers
+
+def esc(s):
+    return html.escape(str(s), quote=True)
+
+
+def pop(delay):
+    return f'class="pop" style="animation-delay:{delay:.2f}s"'
+
+
+def text(x, y, s, size, fill, anchor="start", weight="normal", cls=""):
+    c = f' class="{cls}"' if cls else ""
+    return (
+        f'<text x="{x}" y="{y}" font-family="{MONO}" font-size="{size}" fill="{fill}" '
+        f'text-anchor="{anchor}" font-weight="{weight}"{c}>{esc(s)}</text>'
+    )
+
+
+def doc(w, h, T, title, body):
+    return (
+        f'<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}" '
+        f'role="img" aria-label="{esc(title)}"><style>{CSS}</style>'
+        f'<rect x="0.5" y="0.5" width="{w-1}" height="{h-1}" rx="12" fill="{T["bg"]}" '
+        f'stroke="{T["border"]}"/>{"".join(body)}</svg>'
+    )
+
+
+def truncate(s, n):
+    s = s or "—"
+    return s if len(s) <= n else s[: n - 1] + "…"
+
+
+# ---------------------------------------------------------------- sections
+
+def build_header(T, D, portrait):
+    W, H = 860, 300
+    body = []
+    c = 5
+    gw, gh, grid = portrait["w"], portrait["h"], portrait["grid"]
+    px, py = 30, (H - gh * c) // 2
+    for y, row in enumerate(grid):
+        x = 0
+        while x < gw:
+            level = row[x]
+            j = x
+            while j < gw and row[j] == level:
+                j += 1
+            body.append(
+                f'<rect x="{px + x * c}" y="{py + y * c}" width="{(j - x) * c}" height="{c}" '
+                f'fill="{T["portrait"][level]}" {pop(0.04 * y)}/>'
+            )
+            x = j
+    P, ox, oy = 16, 300, 60
+    for li, ch in enumerate(NAME):
+        for r, bits in enumerate(FONT[ch]):
+            for col, bit in enumerate(bits):
+                if bit == "1":
+                    body.append(
+                        f'<rect x="{ox + col * P}" y="{oy + r * P}" width="{P - 2}" height="{P - 2}" '
+                        f'fill="{T["accent"]}" {pop(0.25 + 0.12 * li + 0.03 * r)}/>'
+                    )
+        ox += 5 * P + 16
+    body.append(text(300, 205, TAGLINE, 22, T["text"], weight="bold"))
+    body.append(text(300, 236, f"{LOCATION}  ·  @{USER}", 16, T["muted"]))
+    body.append(
+        f'<rect x="300" y="256" width="10" height="18" fill="{T["accent"]}" class="cur"/>'
+    )
+    return doc(W, H, T, f"{NAME} header", body)
+
+
+def build_about(T, D):
+    W = 860
+    commits = D["commits_recent"] or [
+        {"repo": "", "sha": "0000000", "msg": "init: full stack developer, Indonesia", "date": ""}
+    ]
+    H = 90 + 56 * len(commits) + 20
+    body = [text(30, 40, "about $ git log --oneline --graph", 15, T["muted"])]
+    gx = 40
+    top = 78
+    last_y = top + 56 * (len(commits) - 1)
+    body.append(
+        f'<line x1="{gx}" y1="{top}" x2="{gx}" y2="{last_y}" stroke="{T["accent"]}" stroke-width="2" '
+        f'{pop(0.2)}/>'
+    )
+    for i, cm in enumerate(commits):
+        y = top + 56 * i
+        d = 0.2 + 0.15 * i
+        body.append(f'<circle cx="{gx}" cy="{y}" r="6" fill="{T["accent"]}" {pop(d)}/>')
+        tag = ""
+        if i == 0:
+            tag = " (HEAD -> main)"
+        body.append(
+            f'<text x="66" y="{y + 5}" font-family="{MONO}" font-size="15" {pop(d)}>'
+            f'<tspan fill="{T["accent"]}">{esc(cm["sha"])}</tspan>'
+            f'<tspan fill="{T["accent"]}" font-weight="bold" dx="8">{esc(tag.strip())}</tspan>'
+            f'<tspan dx="12" fill="{T["text"]}">{esc(truncate(cm["msg"], 52))}</tspan></text>'
+        )
+        if cm["repo"]:
+            body.append(text(W - 30, y + 5, f'{cm["repo"]}  {cm["date"]}', 13, T["muted"], anchor="end"))
+    body.append(f'<rect x="{66}" y="{H - 40}" width="9" height="16" fill="{T["accent"]}" class="cur"/>')
+    return doc(W, H, T, "About", body)
+
+
+STACK = [
+    ("Next.js", "nextdotjs"), ("Nuxt.js", None), ("React", "react"), ("Tailwind CSS", "tailwindcss"),
+    ("CSS", "css"), ("Flutter", "flutter"), ("React Native", "react"), ("Node.js", "nodedotjs"),
+    ("NestJS", "nestjs"), ("Laravel", "laravel"), ("FastAPI", "fastapi"),
+    ("JavaScript", "javascript"), ("TypeScript", "typescript"), ("MySQL", "mysql"),
+    ("PostgreSQL", "postgresql"), ("Redis", "redis"), ("Git", "git"), ("GitHub", "github"),
+    ("Vercel", "vercel"), ("Figma", "figma"), ("Postman", "postman"),
+]
+
+
+def build_stack(T, D, icons):
+    W, H = 860, 250
+    body = [text(30, 40, "stack $ ls ~/stack", 15, T["muted"])]
+    by_label = {i["label"]: i for i in icons["icons"]}
+    rows = [STACK[:11], STACK[11:]]
+    col_w = (W - 60) / 11
+    size = 34
+    for r, row in enumerate(rows):
+        for c, (label, _slug) in enumerate(row):
+            cx = 30 + col_w * c + col_w / 2
+            y = 70 + r * 100
+            d = 0.1 * (r * 11 + c)
+            icon = by_label.get(label, {})
+            if icon.get("d"):
+                s = size / 24
+                body.append(
+                    f'<g transform="translate({cx - size / 2:.1f},{y}) scale({s:.4f})" {pop(d)}>'
+                    f'<path d="{icon["d"]}" fill="{T["accent"]}"/></g>'
+                )
+            else:
+                body.append(
+                    f'<rect x="{cx - size / 2:.1f}" y="{y}" width="{size}" height="{size}" rx="8" '
+                    f'fill="{T["accent"]}" {pop(d)}/>'
+                )
+                body.append(text(f"{cx:.1f}", y + 22, "NX", 11, T["bg"], anchor="middle", weight="bold"))
+            body.append(text(f"{cx:.1f}", y + 56, label, 12, T["muted"], anchor="middle"))
+    return doc(W, H, T, "Stack", body)
+
+
+def build_stats(T, D):
+    W, H = 420, 230
+    body = [text(24, 36, "stats $ gh api users/byluckyy17", 14, T["muted"])]
+    rows = [
+        ("commits", D["commits"]), ("PRs", D["prs"]), ("issues", D["issues"]),
+        ("stars", D["stars"]), ("repos", D["repos"]),
+    ]
+    peak = max((v for _, v in rows), default=1) or 1
+    for i, (label, value) in enumerate(rows):
+        y = 70 + i * 30
+        body.append(text(24, y + 12, label, 14, T["text"]))
+        n = 0 if value == 0 else max(1, round(value / peak * 18))
+        for k in range(n):
+            body.append(
+                f'<rect x="{120 + k * 15}" y="{y}" width="12" height="12" rx="2" fill="{T["accent"]}" '
+                f'{pop(0.05 * i + 0.03 * k)}/>'
+            )
+        body.append(text(396, y + 12, f"{value:,}", 14, T["text"], anchor="end", weight="bold"))
+    return doc(W, H, T, "Stats", body)
+
+
+def build_languages(T, D):
+    W, H = 420, 230
+    body = [text(24, 36, "languages $ gh api repos/*/languages", 14, T["muted"])]
+    langs = sorted(D["langs"].items(), key=lambda kv: kv[1], reverse=True)
+    total = sum(v for _, v in langs) or 1
+    top = langs[:4]
+    other = sum(v for _, v in langs[4:])
+    entries = [(n, v / total) for n, v in top]
+    if other:
+        entries.append(("Other", other / total))
+    cells = 100
+    slots = []
+    for idx, (_, share) in enumerate(entries):
+        color = T["ramp"][max(0, len(T["ramp"]) - 1 - idx)]
+        slots += [color] * round(share * cells)
+    slots = (slots + [T["empty"]] * cells)[:cells]
+    for k, color in enumerate(slots):
+        r, c = divmod(k, 10)
+        body.append(
+            f'<rect x="{24 + c * 17}" y="{60 + r * 17}" width="14" height="14" rx="2" fill="{color}" '
+            f'{pop(0.02 * k)}/>'
+        )
+    for idx, (name, share) in enumerate(entries):
+        y = 90 + idx * 30
+        color = T["ramp"][max(0, len(T["ramp"]) - 1 - idx)]
+        body.append(f'<circle cx="230" cy="{y}" r="6" fill="{color}"/>')
+        body.append(text(246, y + 5, name, 14, T["text"]))
+        body.append(text(396, y + 5, f"{share * 100:.1f}%", 14, T["text"], anchor="end", weight="bold"))
+    return doc(W, H, T, "Languages", body)
+
+
+def build_streak(T, D):
+    W, H = 860, 190
+    cur, best = streaks(D["weeks"])
+    body = [text(24, 36, "streak $ git log --since=\"1 year ago\" --stat", 14, T["muted"])]
+    weeks = D["weeks"]
+    peak = max((d["contributionCount"] for w in weeks for d in w), default=1) or 1
+    for x, week in enumerate(weeks):
+        for y, day in enumerate(week):
+            count = day["contributionCount"]
+            if count == 0:
+                color = T["empty"]
+            else:
+                idx = min(4, max(0, int((count / peak) * 4)))
+                color = T["ramp"][idx]
+            body.append(
+                f'<rect x="{24 + x * 13}" y="{60 + y * 13}" width="10" height="10" rx="2" fill="{color}" '
+                f'{pop(0.01 * x)}/>'
+            )
+    x0 = 730
+    body.append(text(x0, 72, "Total", 13, T["muted"]))
+    body.append(text(x0, 96, f"{D['total']:,}", 26, T["accent"], weight="bold"))
+    body.append(text(x0, 124, f"Current  {cur} hari", 14, T["text"]))
+    body.append(text(x0, 146, f"Longest  {best} hari", 14, T["text"]))
+    return doc(W, H, T, "Streak", body)
+
+
+def build_projects(T, D):
+    W = 860
+    cards = D["pinned"][:4]
+    H = 60 + 2 * 130 + 16
+    body = [text(30, 40, "projects $ gh repo list --pinned", 15, T["muted"])]
+    for i, repo in enumerate(cards):
+        x = 30 + (i % 2) * 410
+        y = 60 + (i // 2) * 146
+        d = 0.15 * i
+        body.append(
+            f'<rect x="{x}" y="{y}" width="400" height="130" rx="10" fill="{T["bg"]}" '
+            f'stroke="{T["border"]}" {pop(d)}/>'
+        )
+        body.append(text(x + 18, y + 34, repo["name"], 17, T["accent"], weight="bold"))
+        body.append(
+            f'<rect x="{x + 400 - 78}" y="{y + 18}" width="60" height="20" rx="10" fill="none" '
+            f'stroke="{T["accent"]}"/>'
+        )
+        body.append(text(x + 400 - 48, y + 32, "Public", 11, T["accent"], anchor="middle"))
+        body.append(text(x + 18, y + 66, truncate(repo.get("description"), 52), 13, T["text"]))
+        lang = repo.get("primaryLanguage") or {}
+        body.append(f'<circle cx="{x + 24}" cy="{y + 106}" r="5" fill="{T["accent"]}"/>')
+        body.append(text(x + 36, y + 110, lang.get("name") or "—", 13, T["muted"]))
+        body.append(text(x + 400 - 18, y + 110, f"★ {repo.get('stargazerCount', 0)}", 13, T["muted"], anchor="end"))
+    return doc(W, H, T, "Projects", body)
+
+
+def build_social(T, icons):
+    items = [(k, v) for k, v in SOCIAL.items() if v]
+    W, H = 860, 80
+    body = []
+    if not items:
+        body.append(text(30, 46, "social $ echo \"belum diatur\"", 14, T["muted"]))
+        return doc(W, H, T, "Social", body)
+    labels = {"github": "GitHub", "instagram": "Instagram", "gmail": "Email"}
+    paths = {"github": icons["social"]["github"], "instagram": icons["social"]["instagram"],
+             "gmail": icons["social"]["gmail"]}
+    for i, (key, _url) in enumerate(items):
+        x = 40 + i * 200
+        body.append(
+            f'<g transform="translate({x},26) scale({28 / 24:.4f})" {pop(0.15 * i)}>'
+            f'<path d="{paths[key]}" fill="{T["accent"]}"/></g>'
+        )
+        body.append(text(x + 40, 48, labels[key], 15, T["text"]))
+    return doc(W, H, T, "Social", body)
+
+
+def build_footer(T, D):
+    W, H = 860, 56
+    line = f"$ git push origin main  ·  updated {dt.datetime.now(dt.timezone.utc):%Y-%m-%d}"
+    body = [
+        f'<circle cx="28" cy="28" r="6" fill="{T["accent"]}"/>',
+        f'<circle cx="48" cy="28" r="6" fill="{T["muted"]}" opacity="0.6"/>',
+        f'<circle cx="68" cy="28" r="6" fill="{T["muted"]}" opacity="0.3"/>',
+        text(100, 34, line, 14, T["muted"]),
+        f'<rect x="{100 + len(line) * 8.4 + 6:.0f}" y="18" width="9" height="18" fill="{T["accent"]}" class="cur"/>',
+    ]
+    return doc(W, H, T, "Footer", body)
+
+
+# ---------------------------------------------------------------- main
+
+def build_all(D):
+    icons = json.loads((DATA / "icons.json").read_text(encoding="utf-8"))
+    portrait = json.loads((DATA / "portrait.json").read_text(encoding="utf-8"))
+    ASSETS.mkdir(parents=True, exist_ok=True)
+    sections = {
+        "header": lambda T: build_header(T, D, portrait),
+        "about": lambda T: build_about(T, D),
+        "stack": lambda T: build_stack(T, D, icons),
+        "stats": lambda T: build_stats(T, D),
+        "languages": lambda T: build_languages(T, D),
+        "streak": lambda T: build_streak(T, D),
+        "projects": lambda T: build_projects(T, D),
+        "social": lambda T: build_social(T, icons),
+        "footer": lambda T: build_footer(T, D),
+    }
+    written = []
+    for theme, T in THEMES.items():
+        for name, make in sections.items():
+            path = ASSETS / f"{name}-{theme}.svg"
+            path.write_text(make(T), encoding="utf-8")
+            written.append(path.name)
+    return written
+
+
+def main():
+    written = build_all(fetch())
+    print(f"wrote {len(written)} files: {', '.join(written)}")
+
+
+if __name__ == "__main__":
+    main()
