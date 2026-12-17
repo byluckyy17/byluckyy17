@@ -1,58 +1,58 @@
 <div align="center">
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/header-dark.svg?v=202612170614">
-  <img src="assets/header-light.svg?v=202612170614" alt="LUCKY — Web & mobile developer, Indonesia">
+  <source media="(prefers-color-scheme: dark)" srcset="assets/header-dark.svg?v=202612170618">
+  <img src="assets/header-light.svg?v=202612170618" alt="LUCKY — Web & mobile developer, Indonesia">
 </picture>
 
 </div>
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/about-dark.svg?v=202612170614">
-  <img src="assets/about-light.svg?v=202612170614" alt="About — git log">
+  <source media="(prefers-color-scheme: dark)" srcset="assets/about-dark.svg?v=202612170618">
+  <img src="assets/about-light.svg?v=202612170618" alt="About — git log">
 </picture>
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/stack-dark.svg?v=202612170614">
-  <img src="assets/stack-light.svg?v=202612170614" alt="Stack — tech icons">
+  <source media="(prefers-color-scheme: dark)" srcset="assets/stack-dark.svg?v=202612170618">
+  <img src="assets/stack-light.svg?v=202612170618" alt="Stack — tech icons">
 </picture>
 
 <table>
   <tr>
     <td>
       <picture>
-        <source media="(prefers-color-scheme: dark)" srcset="assets/stats-dark.svg?v=202612170614">
-        <img src="assets/stats-light.svg?v=202612170614" alt="GitHub stats">
+        <source media="(prefers-color-scheme: dark)" srcset="assets/stats-dark.svg?v=202612170618">
+        <img src="assets/stats-light.svg?v=202612170618" alt="GitHub stats">
       </picture>
     </td>
     <td>
       <picture>
-        <source media="(prefers-color-scheme: dark)" srcset="assets/languages-dark.svg?v=202612170614">
-        <img src="assets/languages-light.svg?v=202612170614" alt="Top languages">
+        <source media="(prefers-color-scheme: dark)" srcset="assets/languages-dark.svg?v=202612170618">
+        <img src="assets/languages-light.svg?v=202612170618" alt="Top languages">
       </picture>
     </td>
   </tr>
 </table>
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/streak-dark.svg?v=202612170614">
-  <img src="assets/streak-light.svg?v=202612170614" alt="Contribution streak">
+  <source media="(prefers-color-scheme: dark)" srcset="assets/streak-dark.svg?v=202612170618">
+  <img src="assets/streak-light.svg?v=202612170618" alt="Contribution streak">
 </picture>
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/projects-dark.svg?v=202612170614">
-  <img src="assets/projects-light.svg?v=202612170614" alt="Pinned projects">
+  <source media="(prefers-color-scheme: dark)" srcset="assets/projects-dark.svg?v=202612170618">
+  <img src="assets/projects-light.svg?v=202612170618" alt="Pinned projects">
 </picture>
 
 <div align="center">
 
 <!-- SOCIAL:START -->
-<table align="center"><tr><td align="center"><a href="https://github.com/byluckyy17"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/social-github-dark.svg?v=202612170614"><img src="assets/social-github-light.svg?v=202612170614" alt="GitHub" width="200"></picture></a></td></tr></table>
+<table align="center"><tr><td align="center"><a href="https://github.com/byluckyy17"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/social-github-dark.svg?v=202612170618"><img src="assets/social-github-light.svg?v=202612170618" alt="GitHub" width="200"></picture></a></td></tr></table>
 <!-- SOCIAL:END -->
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/footer-dark.svg?v=202612170614">
-  <img src="assets/footer-light.svg?v=202612170614" alt="git push origin main">
+  <source media="(prefers-color-scheme: dark)" srcset="assets/footer-dark.svg?v=202612170618">
+  <img src="assets/footer-light.svg?v=202612170618" alt="git push origin main">
 </picture>
 
 </div>
