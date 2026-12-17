@@ -4,6 +4,7 @@
 Standard library only. Runs daily in GitHub Actions with GITHUB_TOKEN.
 Static inputs live in assets/data/: icons.json (simple-icons paths) and portrait.json (pixel grid).
 """
+import base64
 import datetime as dt
 import html
 import json
@@ -34,6 +35,11 @@ SOCIAL_META = [  # (key, label, icon key). Tidak perlu diubah.
 
 CHAR_W = 9.0      # lebar karakter monospace 15px (perkiraan 0.6em)
 RIGHT_CW = 7.8    # lebar karakter monospace 13px
+
+# ---- Proyek yang ditampilkan (urutan = urutan tampil). Ganti di sini kalau mau.
+FEATURED_REPOS = ["SakuSales", "Patungin", "Fintrack", "Cemiloo"]
+# Cadangan jika salah satu di atas tidak ditemukan atau tidak bisa diakses.
+FALLBACK_REPOS = ["luckyu.dev", "attendance-system"]
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 ASSETS = ROOT / "assets"
@@ -138,26 +144,21 @@ def fetch():
     repos = rest(f"/users/{USER}/repos?per_page=100&type=owner&sort=pushed")
     own = [r for r in repos if not r["fork"]]
 
-    def norm_own(r):
-        return {
-            "name": r["name"], "description": r["description"], "url": r["html_url"],
+    projects = []
+    for name in FEATURED_REPOS + FALLBACK_REPOS:
+        if len(projects) == 4:
+            break
+        try:
+            r = rest(f"/repos/{USER}/{name}")
+        except Exception:
+            continue
+        projects.append({
+            "name": r["name"],
+            "description": r["description"] or "Repository on GitHub",
+            "url": r["html_url"],
             "stargazerCount": r["stargazers_count"],
             "primaryLanguage": {"name": r["language"], "color": None} if r["language"] else None,
-        }
-
-    pool = [n for n in user["pinnedItems"]["nodes"] if n and n.get("name")] + [norm_own(r) for r in own]
-    seen, cands = set(), []
-    for r in pool:
-        if r["name"] == USER or r["name"] in seen:
-            continue
-        seen.add(r["name"])
-        cands.append(r)
-    cands.sort(key=lambda r: 0 if r.get("description") else 1)
-    projects = []
-    for r in cands[:4]:
-        if not r.get("description"):
-            r = dict(r, description="Repository on GitHub")
-        projects.append(r)
+        })
 
     langs = {}
     for r in own:
@@ -444,30 +445,58 @@ def build_streak(T, D):
     return doc(W, H, T, "Streak", body)
 
 
+PREVIEW_DIR = ASSETS / "projects"
+IMG_MIME = {".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".gif": "image/gif", ".webp": "image/webp"}
+
+
+def find_preview(name):
+    for ext, mime in IMG_MIME.items():
+        f = PREVIEW_DIR / f"{name}{ext}"
+        if f.exists():
+            return f"data:{mime};base64," + base64.b64encode(f.read_bytes()).decode("ascii")
+    return None
+
+
 def build_projects(T, D):
-    W = 860
+    W, CARD_H, THUMB_H = 860, 260, 150
     cards = D["projects"]
-    H = 60 + 2 * 130 + 16
+    rows = (len(cards) + 1) // 2
+    H = 60 + rows * (CARD_H + 16)
     body = [text(30, 40, "projects $ gh repo list --pinned", 15, T["muted"])]
     for i, repo in enumerate(cards):
         x = 30 + (i % 2) * 410
-        y = 60 + (i // 2) * 146
+        y = 60 + (i // 2) * (CARD_H + 16)
         d = 0.15 * i
         body.append(
-            f'<rect x="{x}" y="{y}" width="400" height="130" rx="10" fill="{T["bg"]}" '
+            f'<rect x="{x}" y="{y}" width="400" height="{CARD_H}" rx="10" fill="{T["bg"]}" '
             f'stroke="{T["border"]}" {pop(d)}/>'
         )
-        body.append(text(x + 18, y + 34, repo["name"], 17, T["accent"], weight="bold"))
+        uri = find_preview(repo["name"])
+        if uri:
+            body.append(
+                f'<clipPath id="thumb{i}"><rect x="{x}" y="{y}" width="400" height="{THUMB_H}" rx="10"/></clipPath>'
+                f'<image x="{x}" y="{y}" width="400" height="{THUMB_H}" preserveAspectRatio="xMidYMid slice" '
+                f'href="{uri}" clip-path="url(#thumb{i})"/>'
+            )
+        else:
+            body.append(
+                f'<rect x="{x}" y="{y}" width="400" height="{THUMB_H}" rx="10" fill="{T["empty"]}"/>'
+                f'<rect x="{x}" y="{y + THUMB_H - 10}" width="400" height="10" fill="{T["empty"]}"/>'
+            )
+            body.append(text(x + 200, y + 72, repo["name"], 16, T["accent"], anchor="middle", weight="bold"))
+            body.append(text(x + 200, y + 96, "Add preview image", 12, T["muted"], anchor="middle"))
+        ty = y + THUMB_H
+        body.append(text(x + 18, ty + 32, repo["name"], 17, T["accent"], weight="bold"))
         body.append(
-            f'<rect x="{x + 400 - 78}" y="{y + 18}" width="60" height="20" rx="10" fill="none" '
+            f'<rect x="{x + 400 - 78}" y="{ty + 14}" width="60" height="20" rx="10" fill="none" '
             f'stroke="{T["accent"]}"/>'
         )
-        body.append(text(x + 400 - 48, y + 32, "Public", 11, T["accent"], anchor="middle"))
-        body.append(text(x + 18, y + 66, truncate(repo.get("description"), 52), 13, T["text"]))
+        body.append(text(x + 400 - 48, ty + 28, "Public", 11, T["accent"], anchor="middle"))
+        body.append(text(x + 18, ty + 60, truncate(repo.get("description"), 52), 13, T["text"]))
         lang = repo.get("primaryLanguage") or {}
-        body.append(f'<circle cx="{x + 24}" cy="{y + 106}" r="5" fill="{T["accent"]}"/>')
-        body.append(text(x + 36, y + 110, lang.get("name") or "—", 13, T["muted"]))
-        body.append(text(x + 400 - 18, y + 110, f"★ {repo.get('stargazerCount', 0)}", 13, T["muted"], anchor="end"))
+        body.append(f'<circle cx="{x + 24}" cy="{ty + 94}" r="5" fill="{T["accent"]}"/>')
+        body.append(text(x + 36, ty + 98, lang.get("name") or "—", 13, T["muted"]))
+        body.append(text(x + 382, ty + 98, f"★ {repo.get('stargazerCount', 0)}", 13, T["muted"], anchor="end"))
     return doc(W, H, T, "Projects", body)
 
 
@@ -561,7 +590,10 @@ def replace_block(text_, name, content):
 def update_readme():
     readme = ROOT / "README.md"
     content = readme.read_text(encoding="utf-8")
-    readme.write_text(replace_block(content, "SOCIAL", social_html(active_social())), encoding="utf-8")
+    content = replace_block(content, "SOCIAL", social_html(active_social()))
+    stamp = dt.datetime.now(dt.timezone.utc).strftime("%Y%m%d%H%M")
+    content = re.sub(r"(assets/[\w.-]+\.svg)(\?v=\d+)?", lambda m: f"{m.group(1)}?v={stamp}", content)
+    readme.write_text(content, encoding="utf-8")
 
 
 def main():
