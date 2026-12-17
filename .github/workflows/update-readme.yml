@@ -2,8 +2,12 @@ name: Update profile SVGs
 
 on:
   schedule:
-    - cron: "0 0 * * *"   # 00:00 UTC = 07:00 WIB, every day
-  workflow_dispatch:
+    - cron: "0 0 * * *"        # 00:00 UTC = 07:00 WIB, every day
+  workflow_dispatch:           # manual run from the Actions tab
+  push:
+    branches: [main]
+    paths-ignore:
+      - "assets/**"            # our own bot commits only touch assets/ (and README)
 
 permissions:
   contents: write
@@ -15,16 +19,18 @@ concurrency:
 jobs:
   update:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
 
       - uses: actions/setup-python@v5
         with:
-          python-version: "3.12"
+          python-version: "3.12"     # generator is stdlib-only, no pip install needed
 
       - name: Generate SVG sections (dark + light)
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          # GH_TOKEN (PAT) gives full contribution data incl. private; falls back to GITHUB_TOKEN
+          GITHUB_TOKEN: ${{ secrets.GH_TOKEN || secrets.GITHUB_TOKEN }}
         run: python scripts/generate_svgs.py
 
       - name: Generate contribution snake (dark + light)
@@ -47,20 +53,22 @@ jobs:
                   p.write_text(s, encoding="utf-8")
           PYEOF
 
-      - name: Commit changes
+      - name: Commit changes (only when assets/ changed)
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add assets/ README.md
-          if git diff --cached --quiet; then
-            echo "No changes"
-          else
-            git commit -m "chore: daily profile update"
-            for attempt in 1 2 3; do
-              if git pull --rebase -X theirs origin main && git push; then
-                break
-              fi
-              echo "Push failed, retry $attempt"
-              sleep 5
-            done
+          git add assets/
+          if git diff --cached --quiet -- assets/; then
+            echo "No SVG changes, nothing to commit."
+            exit 0
           fi
+          # README carries ?v= cache-busting stamps for the SVGs, so it must ship with them
+          git add README.md
+          git commit -m "chore: auto-update profile SVGs"
+          for attempt in 1 2 3; do
+            if git pull --rebase -X theirs origin main && git push; then
+              break
+            fi
+            echo "Push failed, retry $attempt"
+            sleep 5
+          done
