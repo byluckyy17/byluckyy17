@@ -1,78 +1,78 @@
 <div align="center">
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/header-dark.svg?v=202612170635">
-  <source media="(prefers-color-scheme: light)" srcset="assets/header-light.svg?v=202612170635">
-  <img src="assets/header-light.svg?v=202612170635" alt="LUCKY — Web & mobile developer, Indonesia">
+  <source media="(prefers-color-scheme: dark)" srcset="assets/header-dark.svg?v=202612170648">
+  <source media="(prefers-color-scheme: light)" srcset="assets/header-light.svg?v=202612170648">
+  <img src="assets/header-light.svg?v=202612170648" alt="LUCKY — Web & mobile developer, Indonesia">
 </picture>
 
 </div>
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/status-dark.svg">
-  <source media="(prefers-color-scheme: light)" srcset="assets/status-light.svg">
-  <img src="assets/status-light.svg" alt="Currently building">
+  <source media="(prefers-color-scheme: dark)" srcset="assets/status-dark.svg?v=202612170648">
+  <source media="(prefers-color-scheme: light)" srcset="assets/status-light.svg?v=202612170648">
+  <img src="assets/status-light.svg?v=202612170648" alt="Currently building">
 </picture>
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/about-dark.svg?v=202612170635">
-  <source media="(prefers-color-scheme: light)" srcset="assets/about-light.svg?v=202612170635">
-  <img src="assets/about-light.svg?v=202612170635" alt="About — git log">
+  <source media="(prefers-color-scheme: dark)" srcset="assets/about-dark.svg?v=202612170648">
+  <source media="(prefers-color-scheme: light)" srcset="assets/about-light.svg?v=202612170648">
+  <img src="assets/about-light.svg?v=202612170648" alt="About — git log">
 </picture>
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/stack-dark.svg?v=202612170635">
-  <source media="(prefers-color-scheme: light)" srcset="assets/stack-light.svg?v=202612170635">
-  <img src="assets/stack-light.svg?v=202612170635" alt="Stack — tech icons">
+  <source media="(prefers-color-scheme: dark)" srcset="assets/stack-dark.svg?v=202612170648">
+  <source media="(prefers-color-scheme: light)" srcset="assets/stack-light.svg?v=202612170648">
+  <img src="assets/stack-light.svg?v=202612170648" alt="Stack — tech icons">
 </picture>
 
 <table>
   <tr>
     <td>
       <picture>
-        <source media="(prefers-color-scheme: dark)" srcset="assets/stats-dark.svg?v=202612170635">
-        <source media="(prefers-color-scheme: light)" srcset="assets/stats-light.svg?v=202612170635">
-        <img src="assets/stats-light.svg?v=202612170635" alt="GitHub stats">
+        <source media="(prefers-color-scheme: dark)" srcset="assets/stats-dark.svg?v=202612170648">
+        <source media="(prefers-color-scheme: light)" srcset="assets/stats-light.svg?v=202612170648">
+        <img src="assets/stats-light.svg?v=202612170648" alt="GitHub stats">
       </picture>
     </td>
     <td>
       <picture>
-        <source media="(prefers-color-scheme: dark)" srcset="assets/languages-dark.svg?v=202612170635">
-        <source media="(prefers-color-scheme: light)" srcset="assets/languages-light.svg?v=202612170635">
-        <img src="assets/languages-light.svg?v=202612170635" alt="Top languages">
+        <source media="(prefers-color-scheme: dark)" srcset="assets/languages-dark.svg?v=202612170648">
+        <source media="(prefers-color-scheme: light)" srcset="assets/languages-light.svg?v=202612170648">
+        <img src="assets/languages-light.svg?v=202612170648" alt="Top languages">
       </picture>
     </td>
   </tr>
 </table>
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/streak-dark.svg?v=202612170635">
-  <source media="(prefers-color-scheme: light)" srcset="assets/streak-light.svg?v=202612170635">
-  <img src="assets/streak-light.svg?v=202612170635" alt="Contribution streak">
+  <source media="(prefers-color-scheme: dark)" srcset="assets/streak-dark.svg?v=202612170648">
+  <source media="(prefers-color-scheme: light)" srcset="assets/streak-light.svg?v=202612170648">
+  <img src="assets/streak-light.svg?v=202612170648" alt="Contribution streak">
 </picture>
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/snake-dark.svg?v=202612170635">
-  <source media="(prefers-color-scheme: light)" srcset="assets/snake-light.svg?v=202612170635">
-  <img src="assets/snake-light.svg?v=202612170635" alt="Contribution snake animation">
+  <source media="(prefers-color-scheme: dark)" srcset="assets/snake-dark.svg?v=202612170648">
+  <source media="(prefers-color-scheme: light)" srcset="assets/snake-light.svg?v=202612170648">
+  <img src="assets/snake-light.svg?v=202612170648" alt="Contribution snake animation">
 </picture>
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/projects-dark.svg?v=202612170635">
-  <source media="(prefers-color-scheme: light)" srcset="assets/projects-light.svg?v=202612170635">
-  <img src="assets/projects-light.svg?v=202612170635" alt="Pinned projects">
+  <source media="(prefers-color-scheme: dark)" srcset="assets/projects-dark.svg?v=202612170648">
+  <source media="(prefers-color-scheme: light)" srcset="assets/projects-light.svg?v=202612170648">
+  <img src="assets/projects-light.svg?v=202612170648" alt="Pinned projects">
 </picture>
 
 <div align="center">
 
 <!-- SOCIAL:START -->
-<table align="center"><tr><td align="center"><a href="https://github.com/byluckyy17"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/social-github-dark.svg?v=202612170635"><source media="(prefers-color-scheme: light)" srcset="assets/social-github-light.svg?v=202612170635"><img src="assets/social-github-light.svg?v=202612170635" alt="GitHub" width="200"></picture></a></td></tr></table>
+<table align="center"><tr><td align="center"><a href="https://github.com/byluckyy17"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/social-github-dark.svg?v=202612170648"><source media="(prefers-color-scheme: light)" srcset="assets/social-github-light.svg?v=202612170648"><img src="assets/social-github-light.svg?v=202612170648" alt="GitHub" width="200"></picture></a></td></tr></table>
 <!-- SOCIAL:END -->
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/footer-dark.svg?v=202612170635">
-  <source media="(prefers-color-scheme: light)" srcset="assets/footer-light.svg?v=202612170635">
-  <img src="assets/footer-light.svg?v=202612170635" alt="git push origin main">
+  <source media="(prefers-color-scheme: dark)" srcset="assets/footer-dark.svg?v=202612170648">
+  <source media="(prefers-color-scheme: light)" srcset="assets/footer-light.svg?v=202612170648">
+  <img src="assets/footer-light.svg?v=202612170648" alt="git push origin main">
 </picture>
 
 </div>
