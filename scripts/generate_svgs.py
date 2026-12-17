@@ -549,7 +549,12 @@ def build_social_item(T, label, icon_key, icons):
             f'<g transform="translate({x0:.1f},{y0:.1f}) scale({icon / 24:.4f})">'
             f'<path d="{path}" fill="{T["accent"]}"/></g>'
         )
-    body.append(text(round(x0 + icon + gap, 1), round(H / 2 + 5, 1), label, 15, T["text"]))
+    # dominant-baseline="central" menempatkan teks tepat di garis tengah yang sama dengan ikon,
+    # tidak bergantung pada metrik font.
+    body.append(
+        f'<text x="{x0 + icon + gap:.1f}" y="{H / 2:.1f}" dominant-baseline="central" '
+        f'font-family="{MONO}" font-size="15" fill="{T["text"]}">{esc(label)}</text>'
+    )
     return doc(W, H, T, label, body)
 
 
