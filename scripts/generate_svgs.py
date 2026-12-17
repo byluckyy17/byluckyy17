@@ -20,17 +20,20 @@ LOCATION = "Indonesia"
 # Isi nilai yang kosong untuk menampilkan ikon sosial tersebut.
 # ---- Konfigurasi sosial: isi username/link di bawah.
 # Kosongkan ("") untuk menyembunyikan ikon tersebut sepenuhnya.
+PORTFOLIO_URL = "https://luckyu.dev"  # isi/kosongkan (""), tampil otomatis jika terisi
 SOCIAL_LINKS = {
     "github": "https://github.com/byluckyy17",
     "instagram": "",   # contoh: "https://www.instagram.com/username"
     "linkedin": "",    # contoh: "https://www.linkedin.com/in/username"
     "email": "",       # contoh: "mailto:nama@email.com"
+    "portfolio": PORTFOLIO_URL,
 }
 SOCIAL_META = [  # (key, label, icon key). Tidak perlu diubah.
     ("github", "GitHub", "github"),
     ("instagram", "Instagram", "instagram"),
     ("linkedin", "LinkedIn", "linkedin"),
     ("email", "Email", "gmail"),
+    ("portfolio", "Portfolio", "globe"),
 ]
 
 CHAR_W = 9.0      # lebar karakter monospace 15px (perkiraan 0.6em)
@@ -465,7 +468,7 @@ def build_status(T):
 
 
 def build_stats(T, D):
-    W, H = 420, 230
+    W, H = 430, 230
     body = [text(24, 36, "stats $ gh api users/byluckyy17", 14, T["muted"])]
     rows = [
         ("commits", D["commits"]), ("PRs", D["prs"]), ("issues", D["issues"]),
@@ -481,7 +484,7 @@ def build_stats(T, D):
                 f'<rect x="{120 + k * 15}" y="{y}" width="12" height="12" rx="2" fill="{T["accent"]}" '
                 f'{pop(0.05 * i + 0.03 * k)}/>'
             )
-        body.append(text(396, y + 12, f"{value:,}", 14, T["text"], anchor="end", weight="bold"))
+        body.append(text(406, y + 12, f"{value:,}", 14, T["text"], anchor="end", weight="bold"))
     return doc(W, H, T, "Stats", body)
 
 
@@ -496,7 +499,7 @@ OTHER_COLOR = {"dark": "#94a3b8", "light": "#64748b"}
 
 
 def build_languages(T, D):
-    W, H = 420, 230
+    W, H = 430, 230
     body = [text(24, 36, "languages $ gh api repos/*/languages", 14, T["muted"])]
     langs = sorted(
         ((n, v) for n, v in D["langs"].items() if n not in EXCLUDED_LANGUAGES),
@@ -527,9 +530,9 @@ def build_languages(T, D):
         )
     for idx, ((name, share), color) in enumerate(zip(entries, colors)):
         y = 90 + idx * 30
-        body.append(f'<circle cx="230" cy="{y}" r="6" fill="{color}"/>')
-        body.append(text(246, y + 5, name, 14, T["text"]))
-        body.append(text(396, y + 5, f"{share * 100:.1f}%", 14, T["text"], anchor="end", weight="bold"))
+        body.append(f'<circle cx="240" cy="{y}" r="6" fill="{color}"/>')
+        body.append(text(256, y + 5, name, 14, T["text"]))
+        body.append(text(406, y + 5, f"{share * 100:.1f}%", 14, T["text"], anchor="end", weight="bold"))
     return doc(W, H, T, "Languages", body)
 
 
@@ -623,26 +626,28 @@ def active_social():
 
 
 def build_social_item(T, label, icon_key, icons):
-    W, H = 200, 60
+    W, H = 172, 60
     icon, gap, char_w = 26, 10, 9.0          # ukuran ikon, jarak, lebar karakter 15px
-    text_w = len(label) * char_w
-    total = icon + gap + text_w
-    x0 = (W - total) / 2                       # konten ditengah secara horizontal
-    y0 = (H - icon) / 2                        # ikon ditengah secara vertikal
+    x0 = (W - (icon + gap + len(label) * char_w)) / 2   # konten ditengah secara horizontal
+    y0 = (H - icon) / 2                                  # ikon ditengah secara vertikal
     body = []
-    if icon_key == "linkedin":
-        lk = icons["linkedin"]
+    if icon_key == "globe":
+        k = icon / 24
         body.append(
-            f'<svg x="{x0:.1f}" y="{y0:.1f}" width="{icon}" height="{icon}" viewBox="{lk["viewBox"]}">{lk["inner"]}</svg>'
+            f'<g transform="translate({x0:.1f},{y0:.1f}) scale({k:.4f})" fill="none" '
+            f'stroke="{T["accent"]}" stroke-width="2" stroke-linecap="round">'
+            f'<circle cx="12" cy="12" r="10"/><ellipse cx="12" cy="12" rx="4.5" ry="10"/>'
+            f'<line x1="2" y1="12" x2="22" y2="12"/><path d="M4 7h16M4 17h16"/></g>'
         )
+    elif icon_key == "linkedin":
+        lk = icons["linkedin"]
+        body.append(f'<svg x="{x0:.1f}" y="{y0:.1f}" width="{icon}" height="{icon}" viewBox="{lk["viewBox"]}">{lk["inner"]}</svg>')
     else:
         path = icons["social"].get(icon_key, "")
         body.append(
             f'<g transform="translate({x0:.1f},{y0:.1f}) scale({icon / 24:.4f})">'
             f'<path d="{path}" fill="{T["accent"]}"/></g>'
         )
-    # dominant-baseline="central" menempatkan teks tepat di garis tengah yang sama dengan ikon,
-    # tidak bergantung pada metrik font.
     body.append(
         f'<text x="{x0 + icon + gap:.1f}" y="{H / 2:.1f}" dominant-baseline="central" '
         f'font-family="{MONO}" font-size="15" fill="{T["text"]}">{esc(label)}</text>'
@@ -658,7 +663,7 @@ def social_html(items):
         picture = (
             f'<picture><source media="(prefers-color-scheme: dark)" srcset="assets/social-{key}-dark.svg">'
             f'<source media="(prefers-color-scheme: light)" srcset="assets/social-{key}-light.svg">'
-            f'<img src="assets/social-{key}-light.svg" alt="{label}" width="200"></picture>'
+            f'<img src="assets/social-{key}-light.svg" alt="{label}" width="172"></picture>'
         )
         cells.append(f'<td align="center"><a href="{url}">{picture}</a></td>')
     return '<table align="center"><tr>' + "".join(cells) + "</tr></table>"
@@ -669,8 +674,8 @@ def build_footer(T, D):
     line = f"$ git push origin main  ·  updated {dt.datetime.now(dt.timezone.utc):%Y-%m-%d}"
     body = [
         f'<circle cx="28" cy="28" r="6" fill="{T["accent"]}"/>',
-        f'<circle cx="48" cy="28" r="6" fill="{T["muted"]}" opacity="0.6"/>',
-        f'<circle cx="68" cy="28" r="6" fill="{T["muted"]}" opacity="0.3"/>',
+        f'<circle cx="48" cy="28" r="6" fill="{T["accent"]}" opacity="0.6"/>',
+        f'<circle cx="68" cy="28" r="6" fill="{T["accent"]}" opacity="0.3"/>',
         text(100, 34, line, 14, T["muted"]),
         f'<rect x="{100 + len(line) * 8.4 + 6:.0f}" y="18" width="9" height="18" fill="{T["accent"]}" class="cur"/>',
     ]
