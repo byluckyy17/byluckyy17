@@ -9,6 +9,7 @@ import html
 import json
 import os
 import pathlib
+import re
 import urllib.request
 
 USER = "byluckyy17"
@@ -16,11 +17,16 @@ NAME = "LUCKY"
 TAGLINE = "Web & mobile developer"
 LOCATION = "Indonesia"
 # Isi nilai yang kosong untuk menampilkan ikon sosial tersebut.
-SOCIAL = {
-    "github": "https://github.com/byluckyy17",
-    "instagram": "",
-    "gmail": "",
-}
+SOCIAL = [
+    # (key, label, icon key, URL). Kosongkan URL jika belum ada; ikon tetap tampil redup.
+    ("github", "GitHub", "github", "https://github.com/byluckyy17"),
+    ("instagram", "Instagram", "instagram", ""),
+    ("linkedin", "LinkedIn", "linkedin", ""),
+    ("email", "Email", "gmail", ""),  # contoh: "mailto:nama@email.com"
+]
+
+CHAR_W = 9.0      # lebar karakter monospace 15px (perkiraan 0.6em)
+RIGHT_CW = 7.8    # lebar karakter monospace 13px
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 ASSETS = ROOT / "assets"
@@ -116,16 +122,27 @@ def fetch():
     repos = rest(f"/users/{USER}/repos?per_page=100&type=owner&sort=pushed")
     own = [r for r in repos if not r["fork"]]
 
-    pinned = [n for n in user["pinnedItems"]["nodes"] if n and n.get("name")][:4]
-    if not pinned:
-        pinned = [
-            {
-                "name": r["name"], "description": r["description"], "url": r["html_url"],
-                "stargazerCount": r["stargazers_count"],
-                "primaryLanguage": {"name": r["language"], "color": None} if r["language"] else None,
-            }
-            for r in own[:4]
-        ]
+    def norm_own(r):
+        return {
+            "name": r["name"], "description": r["description"], "url": r["html_url"],
+            "stargazerCount": r["stargazers_count"],
+            "primaryLanguage": {"name": r["language"], "color": None} if r["language"] else None,
+        }
+
+    pool = [n for n in user["pinnedItems"]["nodes"] if n and n.get("name")] + [norm_own(r) for r in own]
+    seen, cands = set(), []
+    for r in pool:
+        if r["name"] == USER or r["name"] in seen:
+            continue
+        seen.add(r["name"])
+        cands.append(r)
+    cands.sort(key=lambda r: 0 if r.get("description") else 1)
+    projects = []
+    for r in cands[:4]:
+        if not r.get("description"):
+            lang = (r.get("primaryLanguage") or {}).get("name")
+            r = dict(r, description=f"Proyek {lang}" if lang else "Proyek di GitHub")
+        projects.append(r)
 
     langs = {}
     for r in own:
@@ -156,7 +173,7 @@ def fetch():
         "stars": sum(r["stargazers_count"] for r in own),
         "repos": profile["public_repos"],
         "weeks": weeks,
-        "pinned": pinned,
+        "projects": projects,
         "langs": langs,
         "commits_recent": commits,
     }
@@ -255,8 +272,7 @@ def build_about(T, D):
     ]
     H = 90 + 56 * len(commits) + 20
     body = [text(30, 40, "about $ git log --oneline --graph", 15, T["muted"])]
-    gx = 40
-    top = 78
+    gx, top = 40, 78
     last_y = top + 56 * (len(commits) - 1)
     body.append(
         f'<line x1="{gx}" y1="{top}" x2="{gx}" y2="{last_y}" stroke="{T["accent"]}" stroke-width="2" '
@@ -266,18 +282,24 @@ def build_about(T, D):
         y = top + 56 * i
         d = 0.2 + 0.15 * i
         body.append(f'<circle cx="{gx}" cy="{y}" r="6" fill="{T["accent"]}" {pop(d)}/>')
-        tag = ""
-        if i == 0:
-            tag = " (HEAD -> main)"
+        head = cm["sha"] + (" (HEAD -> main)" if i == 0 else "")
+        right = f'{truncate(cm["repo"], 14)}  {cm["date"]}' if cm["repo"] else ""
+        msg_x = 66 + len(head) * CHAR_W + 12
+        right_x = W - 30 - len(right) * RIGHT_CW
+        room = (right_x - 36 - msg_x) if right else (W - 30 - msg_x)
+        msg = truncate(cm["msg"], max(20, min(48, int(room // CHAR_W))))
+        tag = (
+            f'<tspan fill="{T["accent"]}" font-weight="bold" dx="8">(HEAD -&gt; main)</tspan>'
+            if i == 0 else ""
+        )
         body.append(
             f'<text x="66" y="{y + 5}" font-family="{MONO}" font-size="15" {pop(d)}>'
-            f'<tspan fill="{T["accent"]}">{esc(cm["sha"])}</tspan>'
-            f'<tspan fill="{T["accent"]}" font-weight="bold" dx="8">{esc(tag.strip())}</tspan>'
-            f'<tspan dx="12" fill="{T["text"]}">{esc(truncate(cm["msg"], 52))}</tspan></text>'
+            f'<tspan fill="{T["accent"]}">{esc(cm["sha"])}</tspan>{tag}'
+            f'<tspan dx="12" fill="{T["text"]}">{esc(msg)}</tspan></text>'
         )
-        if cm["repo"]:
-            body.append(text(W - 30, y + 5, f'{cm["repo"]}  {cm["date"]}', 13, T["muted"], anchor="end"))
-    body.append(f'<rect x="{66}" y="{H - 40}" width="9" height="16" fill="{T["accent"]}" class="cur"/>')
+        if right:
+            body.append(text(W - 30, y + 5, right, 13, T["muted"], anchor="end"))
+    body.append(f'<rect x="66" y="{H - 40}" width="9" height="16" fill="{T["accent"]}" class="cur"/>')
     return doc(W, H, T, "About", body)
 
 
@@ -307,8 +329,8 @@ def build_stack(T, D, icons):
             if icon.get("d"):
                 s = size / 24
                 body.append(
-                    f'<g transform="translate({cx - size / 2:.1f},{y}) scale({s:.4f})" {pop(d)}>'
-                    f'<path d="{icon["d"]}" fill="{T["accent"]}"/></g>'
+                    f'<g transform="translate({cx - size / 2:.1f},{y}) scale({s:.4f})"><g {pop(d)}>'
+                    f'<path d="{icon["d"]}" fill="{T["accent"]}"/></g></g>'
                 )
             else:
                 body.append(
@@ -400,7 +422,7 @@ def build_streak(T, D):
 
 def build_projects(T, D):
     W = 860
-    cards = D["pinned"][:4]
+    cards = D["projects"]
     H = 60 + 2 * 130 + 16
     body = [text(30, 40, "projects $ gh repo list --pinned", 15, T["muted"])]
     for i, repo in enumerate(cards):
@@ -425,24 +447,38 @@ def build_projects(T, D):
     return doc(W, H, T, "Projects", body)
 
 
-def build_social(T, icons):
-    items = [(k, v) for k, v in SOCIAL.items() if v]
-    W, H = 860, 80
+def build_social_item(T, label, icon_key, active, icons):
+    W, H = 200, 60
+    dim = "" if active else ' opacity="0.45"'
     body = []
-    if not items:
-        body.append(text(30, 46, "social $ echo \"belum diatur\"", 14, T["muted"]))
-        return doc(W, H, T, "Social", body)
-    labels = {"github": "GitHub", "instagram": "Instagram", "gmail": "Email"}
-    paths = {"github": icons["social"]["github"], "instagram": icons["social"]["instagram"],
-             "gmail": icons["social"]["gmail"]}
-    for i, (key, _url) in enumerate(items):
-        x = 40 + i * 200
+    if icon_key == "linkedin":
+        lk = icons["linkedin"]
         body.append(
-            f'<g transform="translate({x},26) scale({28 / 24:.4f})" {pop(0.15 * i)}>'
-            f'<path d="{paths[key]}" fill="{T["accent"]}"/></g>'
+            f'<svg x="0" y="14" width="30" height="30" viewBox="{lk["viewBox"]}"{dim}>{lk["inner"]}</svg>'
         )
-        body.append(text(x + 40, 48, labels[key], 15, T["text"]))
-    return doc(W, H, T, "Social", body)
+    else:
+        path = icons["social"].get(icon_key, "")
+        body.append(
+            f'<g transform="translate(0,14) scale({30 / 24:.4f})"{dim}>'
+            f'<path d="{path}" fill="{T["accent"]}"/></g>'
+        )
+    shown = label if active else f"{label} · belum diisi"
+    body.append(text(42, 36, shown, 15, T["text"] if active else T["muted"]))
+    return doc(W, H, T, label, body)
+
+
+def social_html(items):
+    cells = []
+    for key, label, _icon, url in items:
+        picture = (
+            f'<picture><source media="(prefers-color-scheme: dark)" srcset="assets/social-{key}-dark.svg">'
+            f'<img src="assets/social-{key}-light.svg" alt="{label}" width="200"></picture>'
+        )
+        if url:
+            picture = f'<a href="{url}">{picture}</a>'
+        cells.append(f'<td align="center">{picture}</td>')
+    return '<table align="center"><tr>' + "".join(cells) + "</tr></table>"
+
 
 
 def build_footer(T, D):
@@ -472,7 +508,6 @@ def build_all(D):
         "languages": lambda T: build_languages(T, D),
         "streak": lambda T: build_streak(T, D),
         "projects": lambda T: build_projects(T, D),
-        "social": lambda T: build_social(T, icons),
         "footer": lambda T: build_footer(T, D),
     }
     written = []
@@ -481,11 +516,27 @@ def build_all(D):
             path = ASSETS / f"{name}-{theme}.svg"
             path.write_text(make(T), encoding="utf-8")
             written.append(path.name)
+        for key, label, icon_key, url in SOCIAL:
+            path = ASSETS / f"social-{key}-{theme}.svg"
+            path.write_text(build_social_item(T, label, icon_key, bool(url), icons), encoding="utf-8")
+            written.append(path.name)
     return written
+
+
+def replace_block(text_, name, content):
+    pattern = re.compile(rf"(<!-- {name}:START -->).*?(<!-- {name}:END -->)", re.S)
+    return pattern.sub(lambda m: f"{m.group(1)}\n{content}\n{m.group(2)}", text_)
+
+
+def update_readme():
+    readme = ROOT / "README.md"
+    content = readme.read_text(encoding="utf-8")
+    readme.write_text(replace_block(content, "SOCIAL", social_html(SOCIAL)), encoding="utf-8")
 
 
 def main():
     written = build_all(fetch())
+    update_readme()
     print(f"wrote {len(written)} files: {', '.join(written)}")
 
 
