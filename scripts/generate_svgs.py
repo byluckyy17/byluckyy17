@@ -384,20 +384,38 @@ def build_stats(T, D):
     return doc(W, H, T, "Stats", body)
 
 
+# Bahasa yang tidak dihitung sebagai bahasa pemrograman utama.
+EXCLUDED_LANGUAGES = ["HTML", "CSS", "SCSS"]
+# Gradasi biru dari cyan es sampai navy; urutan = bahasa terbesar ke terkecil.
+LANG_COLORS = {
+    "dark": ["#67e8f9", "#38bdf8", "#2563eb", "#1e3a8a"],
+    "light": ["#0891b2", "#0284c7", "#1d4ed8", "#1e3a8a"],
+}
+OTHER_COLOR = {"dark": "#94a3b8", "light": "#64748b"}
+
+
 def build_languages(T, D):
     W, H = 420, 230
     body = [text(24, 36, "languages $ gh api repos/*/languages", 14, T["muted"])]
-    langs = sorted(D["langs"].items(), key=lambda kv: kv[1], reverse=True)
+    langs = sorted(
+        ((n, v) for n, v in D["langs"].items() if n not in EXCLUDED_LANGUAGES),
+        key=lambda kv: kv[1], reverse=True,
+    )
     total = sum(v for _, v in langs) or 1
     top = langs[:4]
     other = sum(v for _, v in langs[4:])
     entries = [(n, v / total) for n, v in top]
     if other:
         entries.append(("Other", other / total))
+    palette = LANG_COLORS[T["name"]]
+
+    def color_for(i, name):
+        return OTHER_COLOR[T["name"]] if name == "Other" else palette[i]
+
+    colors = [color_for(i, n) for i, (n, _) in enumerate(entries)]
     cells = 100
     slots = []
-    for idx, (_, share) in enumerate(entries):
-        color = T["ramp"][max(0, len(T["ramp"]) - 1 - idx)]
+    for color, (_, share) in zip(colors, entries):
         slots += [color] * round(share * cells)
     slots = (slots + [T["empty"]] * cells)[:cells]
     for k, color in enumerate(slots):
@@ -406,9 +424,8 @@ def build_languages(T, D):
             f'<rect x="{24 + c * 17}" y="{60 + r * 17}" width="14" height="14" rx="2" fill="{color}" '
             f'{pop(0.02 * k)}/>'
         )
-    for idx, (name, share) in enumerate(entries):
+    for idx, ((name, share), color) in enumerate(zip(entries, colors)):
         y = 90 + idx * 30
-        color = T["ramp"][max(0, len(T["ramp"]) - 1 - idx)]
         body.append(f'<circle cx="230" cy="{y}" r="6" fill="{color}"/>')
         body.append(text(246, y + 5, name, 14, T["text"]))
         body.append(text(396, y + 5, f"{share * 100:.1f}%", 14, T["text"], anchor="end", weight="bold"))
