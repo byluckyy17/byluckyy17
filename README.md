@@ -2,6 +2,7 @@
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/header-dark.svg?v=202612170622">
+  <source media="(prefers-color-scheme: light)" srcset="assets/header-light.svg?v=202612170622">
   <img src="assets/header-light.svg?v=202612170622" alt="LUCKY — Web & mobile developer, Indonesia">
 </picture>
 
@@ -9,11 +10,13 @@
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/about-dark.svg?v=202612170622">
+  <source media="(prefers-color-scheme: light)" srcset="assets/about-light.svg?v=202612170622">
   <img src="assets/about-light.svg?v=202612170622" alt="About — git log">
 </picture>
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/stack-dark.svg?v=202612170622">
+  <source media="(prefers-color-scheme: light)" srcset="assets/stack-light.svg?v=202612170622">
   <img src="assets/stack-light.svg?v=202612170622" alt="Stack — tech icons">
 </picture>
 
@@ -22,12 +25,14 @@
     <td>
       <picture>
         <source media="(prefers-color-scheme: dark)" srcset="assets/stats-dark.svg?v=202612170622">
+        <source media="(prefers-color-scheme: light)" srcset="assets/stats-light.svg?v=202612170622">
         <img src="assets/stats-light.svg?v=202612170622" alt="GitHub stats">
       </picture>
     </td>
     <td>
       <picture>
         <source media="(prefers-color-scheme: dark)" srcset="assets/languages-dark.svg?v=202612170622">
+        <source media="(prefers-color-scheme: light)" srcset="assets/languages-light.svg?v=202612170622">
         <img src="assets/languages-light.svg?v=202612170622" alt="Top languages">
       </picture>
     </td>
@@ -36,11 +41,19 @@
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/streak-dark.svg?v=202612170622">
+  <source media="(prefers-color-scheme: light)" srcset="assets/streak-light.svg?v=202612170622">
   <img src="assets/streak-light.svg?v=202612170622" alt="Contribution streak">
 </picture>
 
 <picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/snake-dark.svg">
+  <source media="(prefers-color-scheme: light)" srcset="assets/snake-light.svg">
+  <img src="assets/snake-light.svg" alt="Contribution snake animation">
+</picture>
+
+<picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/projects-dark.svg?v=202612170622">
+  <source media="(prefers-color-scheme: light)" srcset="assets/projects-light.svg?v=202612170622">
   <img src="assets/projects-light.svg?v=202612170622" alt="Pinned projects">
 </picture>
 
@@ -52,6 +65,7 @@
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/footer-dark.svg?v=202612170622">
+  <source media="(prefers-color-scheme: light)" srcset="assets/footer-light.svg?v=202612170622">
   <img src="assets/footer-light.svg?v=202612170622" alt="git push origin main">
 </picture>
 

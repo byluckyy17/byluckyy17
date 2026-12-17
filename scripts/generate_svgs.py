@@ -84,9 +84,11 @@ FONT = {
 CSS = (
     "@keyframes pop{from{opacity:0;transform:translateY(3px)}to{opacity:1;transform:none}}"
     "@keyframes blink{to{visibility:hidden}}"
+    "@keyframes glow{0%,100%{transform:scale(1);opacity:.5}50%{transform:scale(2.4);opacity:0}}"
+    ".glow{transform-box:fill-box;transform-origin:center;animation:glow 2.4s ease-in-out infinite}"
     ".pop{animation:pop .5s ease-out both}"
     ".cur{animation:blink 1s steps(2,start) infinite}"
-    "@media (prefers-reduced-motion:reduce){.pop,.cur{animation:none}}"
+    "@media (prefers-reduced-motion:reduce){.pop,.cur,.glow{animation:none}}"
 )
 
 PROFILE_QUERY = """
@@ -305,6 +307,8 @@ def build_about(T, D):
     for i, cm in enumerate(commits):
         y = top + 56 * i
         d = 0.2 + 0.15 * i
+        if i == 0:
+            body.append(f'<circle class="glow" cx="{gx}" cy="{y}" r="6" fill="{T["accent"]}"/>')
         body.append(f'<circle cx="{gx}" cy="{y}" r="6" fill="{T["accent"]}" {pop(d)}/>')
         head = cm["sha"] + (" (HEAD -> main)" if i == 0 else "")
         right = f'{trunc_dots(cm["repo"], 14)}  {cm["date"]}' if cm["repo"] else ""
@@ -340,6 +344,7 @@ STACK = [
 def build_stack(T, D, icons):
     W, H = 860, 250
     body = [text(30, 40, "stack $ ls ~/stack", 15, T["muted"])]
+    body.append(f'<rect x="{30 + len("stack $ ls ~/stack") * CHAR_W + 4:.0f}" y="26" width="9" height="16" fill="{T["accent"]}" class="cur"/>')
     by_label = {i["label"]: i for i in icons["icons"]}
     labels = [label for label, _ in STACK]
     assert len(labels) == len(set(labels)), "label stack ganda"
@@ -565,6 +570,7 @@ def social_html(items):
     for key, label, _icon, url in items:
         picture = (
             f'<picture><source media="(prefers-color-scheme: dark)" srcset="assets/social-{key}-dark.svg">'
+            f'<source media="(prefers-color-scheme: light)" srcset="assets/social-{key}-light.svg">'
             f'<img src="assets/social-{key}-light.svg" alt="{label}" width="200"></picture>'
         )
         cells.append(f'<td align="center"><a href="{url}">{picture}</a></td>')
