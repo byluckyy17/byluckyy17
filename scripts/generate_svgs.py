@@ -41,6 +41,17 @@ FEATURED_REPOS = ["SakuSales", "Patungin", "Fintrack", "Cemiloo"]
 # Cadangan jika salah satu di atas tidak ditemukan atau tidak bisa diakses.
 FALLBACK_REPOS = ["luckyu.dev", "attendance-system"]
 
+# ---- Efek header & status (ubah di sini)
+TYPING_PHRASES = [
+    "Web & Mobile Developer",
+    "Next.js & Flutter Enthusiast",
+    "Building apps from Indonesia",
+]
+CURRENT_PROJECT = "SakuSales"
+TYPE_WINDOW = 4.0    # detik tampil per frasa
+TYPE_STEP = 0.09     # detik per huruf saat mengetik
+TYPE_CHAR_W = 13.2   # lebar huruf monospace 22px
+
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 ASSETS = ROOT / "assets"
 DATA = ASSETS / "data"
@@ -86,9 +97,13 @@ CSS = (
     "@keyframes blink{to{visibility:hidden}}"
     "@keyframes glow{0%,100%{transform:scale(1);opacity:.5}50%{transform:scale(2.4);opacity:0}}"
     ".glow{transform-box:fill-box;transform-origin:center;animation:glow 2.4s ease-in-out infinite}"
+    "@keyframes pulse{0%{transform:scale(1);opacity:.7}100%{transform:scale(2.6);opacity:0}}"
+    ".pulse{transform-box:fill-box;transform-origin:center;animation:pulse 1.8s ease-out infinite}"
+    "@keyframes sweep{0%{transform:translateX(-700px)}40%{transform:translateX(1200px)}100%{transform:translateX(1200px)}}"
+    ".shimmer{animation:sweep 5.5s ease-in-out infinite}"
     ".pop{animation:pop .5s ease-out both}"
     ".cur{animation:blink 1s steps(2,start) infinite}"
-    "@media (prefers-reduced-motion:reduce){.pop,.cur,.glow{animation:none}}"
+    "@media (prefers-reduced-motion:reduce){.pop,.cur,.glow,.pulse,.shimmer{animation:none}}"
 )
 
 PROFILE_QUERY = """
@@ -283,12 +298,73 @@ def build_header(T, D, portrait):
                         f'fill="{T["accent"]}" {pop(0.25 + 0.12 * li + 0.03 * r)}/>'
                     )
         ox += 5 * P + 16
-    body.append(text(300, 205, TAGLINE, 22, T["text"], weight="bold"))
+    body.extend(typing_block(T))
     body.append(text(300, 236, f"{LOCATION}  ·  @{USER}", 16, T["muted"]))
-    body.append(
-        f'<rect x="300" y="256" width="10" height="18" fill="{T["accent"]}" class="cur"/>'
-    )
+    body.extend(shimmer_block(T, W, H))
     return doc(W, H, T, f"{NAME} header", body)
+
+
+def _track(events, total):
+    merged = {}
+    for t, v in events:
+        merged[round(t, 4)] = v  # kejadian terakhir pada waktu yang sama yang menang
+    items = sorted(merged.items())
+    key_times = ";".join(f"{t / total:.4f}" for t, _ in items)
+    return key_times, [v for _, v in items]
+
+
+def typing_block(T):
+    """Efek mengetik: setiap frasa diungkap per huruf lewat mask, kursor mengikuti ujung teks."""
+    X0, Y = 300, 205
+    n = len(TYPING_PHRASES)
+    total = n * TYPE_WINDOW
+    out = []
+    for i, phrase in enumerate(TYPING_PHRASES):
+        start = i * TYPE_WINDOW
+        end_hide = start + TYPE_WINDOW - 0.4
+        L = len(phrase)
+        width_ev = [(0.0, 0.0)]
+        width_ev += [(start + k * TYPE_STEP, k * TYPE_CHAR_W) for k in range(L + 1)]
+        width_ev.append((end_hide, 0.0))
+        kt, vals = _track(width_ev, total)
+        vstr = ";".join(f"{v:.1f}" for v in vals)
+        out.append(
+            f'<mask id="tm{i}" maskUnits="userSpaceOnUse" x="{X0 - 4}" y="{Y - 32}" width="{L * TYPE_CHAR_W + 12:.0f}" height="46">'
+            f'<rect x="{X0}" y="{Y - 30}" width="{(L * TYPE_CHAR_W if i == 0 else 0):.1f}" height="44" fill="#fff">'
+            f'<animate attributeName="width" calcMode="discrete" dur="{total}s" repeatCount="indefinite" '
+            f'keyTimes="{kt}" values="{vstr}"/></rect></mask>'
+        )
+        out.append(
+            f'<text mask="url(#tm{i})" x="{X0}" y="{Y}" font-family="{MONO}" font-size="22" '
+            f'font-weight="bold" fill="{T["text"]}">{esc(phrase)}</text>'
+        )
+        op_ev = [(0.0, 0.0), (start, 1.0), (end_hide, 0.0)]
+        okt, ovals = _track(op_ev, total)
+        # kursor memakai jadwal yang sama dengan ujung teks
+        cstr = ";".join(f"{v:.1f} 0" for v in vals)
+        out.append(
+            f'<g opacity="0"><animate attributeName="opacity" calcMode="discrete" dur="{total}s" repeatCount="indefinite" '
+            f'keyTimes="{okt}" values="{";".join(str(int(v)) for v in ovals)}"/>'
+            f'<g><animateTransform attributeName="transform" type="translate" calcMode="discrete" '
+            f'dur="{total}s" repeatCount="indefinite" keyTimes="{kt}" values="{cstr}"/>'
+            f'<rect class="cur" x="{X0}" y="{Y - 22}" width="11" height="24" fill="{T["accent"]}"/></g></g>'
+        )
+    return out
+
+
+def shimmer_block(T, W, H):
+    dark = T["name"] == "dark"
+    col, alpha = ("#60a5fa", 0.16) if dark else ("#2563eb", 0.10)
+    return [
+        f'<defs><clipPath id="card-clip"><rect x="0.5" y="0.5" width="{W - 1}" height="{H - 1}" rx="12"/></clipPath>'
+        f'<linearGradient id="shine" x1="0" y1="0" x2="1" y2="0">'
+        f'<stop offset="0" stop-color="{col}" stop-opacity="0"/>'
+        f'<stop offset="0.5" stop-color="{col}" stop-opacity="{alpha}"/>'
+        f'<stop offset="1" stop-color="{col}" stop-opacity="0"/></linearGradient></defs>'
+        f'<g clip-path="url(#card-clip)"><g transform="rotate(-18 {W / 2} {H / 2})">'
+        f'<rect class="shimmer" x="-260" y="-200" width="260" height="{H + 400}" fill="url(#shine)"/>'
+        f'</g></g>'
+    ]
 
 
 def build_about(T, D):
@@ -375,6 +451,17 @@ def build_stack(T, D, icons):
 
 
 MAX_BLOCKS = 12  # bar maksimal 12 kotak (12 * 15px = 180px), jauh dari kolom angka
+
+
+def build_status(T):
+    W, H = 860, 44
+    body = [
+        f'<circle class="pulse" cx="26" cy="22" r="5" fill="{T["accent"]}"/>',
+        f'<circle cx="26" cy="22" r="5" fill="{T["accent"]}"/>',
+        text(44, 27, "Currently building: ", 15, T["muted"]),
+        text(44 + len("Currently building: ") * CHAR_W, 27, CURRENT_PROJECT, 15, T["accent"], weight="bold"),
+    ]
+    return doc(W, H, T, "Currently building", body)
 
 
 def build_stats(T, D):
@@ -598,6 +685,7 @@ def build_all(D):
     ASSETS.mkdir(parents=True, exist_ok=True)
     sections = {
         "header": lambda T: build_header(T, D, portrait),
+        "status": lambda T: build_status(T),
         "about": lambda T: build_about(T, D),
         "stack": lambda T: build_stack(T, D, icons),
         "stats": lambda T: build_stats(T, D),

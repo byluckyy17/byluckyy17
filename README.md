@@ -9,6 +9,12 @@
 </div>
 
 <picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/status-dark.svg">
+  <source media="(prefers-color-scheme: light)" srcset="assets/status-light.svg">
+  <img src="assets/status-light.svg" alt="Currently building">
+</picture>
+
+<picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/about-dark.svg?v=202612170635">
   <source media="(prefers-color-scheme: light)" srcset="assets/about-light.svg?v=202612170635">
   <img src="assets/about-light.svg?v=202612170635" alt="About — git log">
