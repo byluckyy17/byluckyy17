@@ -532,17 +532,24 @@ def active_social():
 
 def build_social_item(T, label, icon_key, icons):
     W, H = 200, 60
+    icon, gap, char_w = 26, 10, 9.0          # ukuran ikon, jarak, lebar karakter 15px
+    text_w = len(label) * char_w
+    total = icon + gap + text_w
+    x0 = (W - total) / 2                       # konten ditengah secara horizontal
+    y0 = (H - icon) / 2                        # ikon ditengah secara vertikal
     body = []
     if icon_key == "linkedin":
         lk = icons["linkedin"]
-        body.append(f'<svg x="0" y="14" width="30" height="30" viewBox="{lk["viewBox"]}">{lk["inner"]}</svg>')
+        body.append(
+            f'<svg x="{x0:.1f}" y="{y0:.1f}" width="{icon}" height="{icon}" viewBox="{lk["viewBox"]}">{lk["inner"]}</svg>'
+        )
     else:
         path = icons["social"].get(icon_key, "")
         body.append(
-            f'<g transform="translate(0,14) scale({30 / 24:.4f})">'
+            f'<g transform="translate({x0:.1f},{y0:.1f}) scale({icon / 24:.4f})">'
             f'<path d="{path}" fill="{T["accent"]}"/></g>'
         )
-    body.append(text(42, 36, label, 15, T["text"]))
+    body.append(text(round(x0 + icon + gap, 1), round(H / 2 + 5, 1), label, 15, T["text"]))
     return doc(W, H, T, label, body)
 
 
